@@ -804,7 +804,7 @@ button.mate:hover{transform:translateY(-2px);border-color:var(--lamp)}
 #rdBtn{position:absolute;z-index:3;background:none;border:none;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
 #rdBtn:focus-visible{outline:2px solid #9ff4ff;outline-offset:-2px;border-radius:8px}
 #rdBtn.new:before{content:"";position:absolute;inset:8% 4% 0;border-radius:10px;border:2px solid #9ff4ff;animation:rdp 1.4s infinite}
-#rdBtn.dot:after{content:"";position:absolute;right:10%;top:14%;width:12px;height:12px;border-radius:50%;background:#ff4a3a;border:2px solid #fff}
+#rdBtn.todo:after{content:"";position:absolute;right:10%;top:14%;width:12px;height:12px;border-radius:50%;background:#ff4a3a;border:2px solid #fff}
 @keyframes rdp{0%{opacity:.9;transform:scale(.96)}100%{opacity:0;transform:scale(1.08)}}
 #lab{position:absolute;inset:0;z-index:18;display:none;background:#141d26;overflow:hidden}
 #lab.on{display:block}
@@ -4461,7 +4461,7 @@ function drawLab(dt){
 let rdT = 0;
 // 每帧跑一次：门、楼的按钮、屋里的画面
 function frameLab(dt){
-  baseOpen += (baseWant - baseOpen)*Math.min(1, dt*9); if (!coverOpen) placeBase(); if ((rdT -= dt) <= 0){ rdT = .5; tickRd(); if (labOn) rdClock(); $('#rdBtn').classList.toggle('dot', !G.run && UNITS.some(u => unlockedUnit(u) && !save.units[u.id])); } if (labOn && !coverOpen) drawLab(dt);
+  baseOpen += (baseWant - baseOpen)*Math.min(1, dt*9); if (!coverOpen) placeBase(); if ((rdT -= dt) <= 0){ rdT = .5; tickRd(); if (labOn) rdClock(); $('#rdBtn').classList.toggle('todo', !G.run && UNITS.some(u => unlockedUnit(u) && !save.units[u.id])); } if (labOn && !coverOpen) drawLab(dt);
 }
 function initLab(){
   $('#rdBtn').onclick = () => openLab(); $('#rdBtn').onpointerenter = () => baseHot = 1; $('#rdBtn').onpointerleave = () => baseHot = 0; $('#labBack').onclick = closeLab; if (!save.seen._lab) $('#rdBtn').classList.add('new');
