@@ -519,6 +519,7 @@ button:focus-visible{outline:2px solid #ffd65a;outline-offset:1px}
 .upt{color:#ffd98a;display:inline!important}
 .card .cost{align-self:center;padding:4px 9px;border-radius:6px;background:rgba(0,0,0,.35)}
 .wide .deal{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))!important}
+.wide .deal.shp{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 .wide .deal .card{min-height:0!important;flex-direction:row!important;text-align:left!important;padding:13px 12px!important}
 .wide .deal .ci{width:52px!important;height:52px;font-size:30px!important}
 .wide .deal .cx b{font-size:16px!important}
@@ -1696,7 +1697,7 @@ document.addEventListener('keydown', e => {
   if (k === 'y') return pickTool('up'); if (k === 'g') return toggleAim(); if (k === 'm') return toggleMute(); const f = FORTS.find(q => q.key.toLowerCase() === k); if (f) pickTool(f.id);
 });
 function buildForts(){ $('#forts').innerHTML = '<div id="scrap" title="杀僵尸掉废料，用来修工事"></div>' + FORTS.map(f => `<button data-f="${f.id}" title="${f.name}：${f.desc}"><kbd>${f.key}</kbd><span>${f.icon}</span><i><b>${f.name}</b><em>${f.cost}</em></i></button>`).join('') + '<button data-f="up" title="升级：点一下已经建好的工事"><kbd>Y</kbd><span>⬆️</span><i><b>升级</b><em></em></i></button><div id="toolTip"></div>'; $('#forts').querySelectorAll('button').forEach(b => b.onclick = () => pickTool(b.dataset.f)); }
-function updateForts0(){ const s = $('#scrap'); if (!s || !G.forts) return; s.innerHTML = '🔩 <b>' + fmt(G.scrap) + '</b>'; $('#forts').querySelectorAll('button').forEach(b => { b.classList.toggle('on', G.tool === b.dataset.f); b.classList.toggle('poor', b.dataset.f === 'up' ? !fortUpOk() : G.scrap < fortOf(b.dataset.f).cost); });
+function updateForts0(){ const s = $('#scrap'); if (!s || !G.forts) return; setHtml(s, '🔩 <b>' + fmt(G.scrap) + '</b>'); $('#forts').querySelectorAll('button').forEach(b => { b.classList.toggle('on', G.tool === b.dataset.f); b.classList.toggle('poor', b.dataset.f === 'up' ? !fortUpOk() : G.scrap < fortOf(b.dataset.f).cost); });
   $('#toolTip').textContent = G.tool === 'up' ? '点击要升级的工事，3 级后可以改造' : G.tool ? '点击地上的圆圈放置。' + fortOf(G.tool).desc : save.aim ? '守夜炮自动瞄准中，按住鼠标可手动操作，G 键开关' : save.auto ? '按住鼠标射击，爆头伤害更高。废料会自动用于修建工事' : '按住鼠标射击，爆头伤害更高。废料足够时可以修建工事'; cv.style.cursor = 'crosshair'; }
 
 function resetBattle(){
@@ -1704,7 +1705,7 @@ function resetBattle(){
   G.wave = -1; G.queue = []; G.gap = 1.6; G.waveT = 0; G.rush = 1; G.killed = 0; G.earned = 0; G.t = 0; G.cardFor = -1; G.cards = {}; G.mineT = 0; G.oilT = 0;
   G.lives = G.run ? G.run.lives : livesMax(); G.shM = G.run ? G.run.shM : SHB; G.sh = G.run ? G.run.sh : SHB; G.leak = 0; G.got = {cry:0, part:0, med:0}; G.pre = 0; G.endT = 0; G.lostT = 0; G.owe = 0; G.hold = 0; G.slowmo = 0; gibs=[]; ghosts=[]; bossQ=[]; drops=[]; vaults=[]; blood=[]; lens=[]; later=[]; allies=[]; G.sn = 0; G.scT = 0; G.scA = 0; G.rain = 0; G.skn = 0; G.wl = 0; G.harv = false; G.fl = null; G.kb = 0; G.mir = 0; G.kpu = 0; G.kba = 0; kc.n = 0; kc.t = 0; keepBlood(); resetForts();
   G.pile = 0; G.rageT = 0; G.frostT = 0; G.powT = 0; G.state = 'play'; B = newBuf(); G.free = (hasR('sand') ? 2 : 0) + tkN('c9'); G.arm = 0; G.armT = 0; G.stT = 0; G.raT = 0; G.wiT = 0; G.kp = 0; G.kv = 0;
-  zombies=[]; shots=[]; parts=[]; tracers=[]; bolts=[]; texts=[]; planes=[]; cols=[]; colH=[]; corpses=[]; pools=[]; fighters=[]; resetPz(); bait = null; G.rainT = 0; G.burnT = 0; G.ed = null; G.edB = null; G.edPh = 0; G.cast = null; G.castOk = 0; G.folk = 0; G.bellT = 0; resetTech(); resetRelic(); G.md1 = G.md2 = G.mdN = G.enT = 0;
+  zombies=[]; shots=[]; parts=[]; tracers=[]; bolts=[]; texts=[]; planes=[]; cols=[]; colH=[]; corpses=[]; pools=[]; fighters=[]; resetPz(); bait = null; G.rainT = G.rnT = 0; G.burnT = G.bnT = 0; G.ed = null; G.edB = null; G.edPh = 0; G.cast = null; G.castOk = 0; G.folk = 0; G.bellT = 0; resetTech(); resetRelic(); G.md1 = G.md2 = G.mdN = G.enT = 0;
   if (G.run){ G.cards = Object.assign({}, G.run.cards); applyRun(); }
   rebuildSoldiers(); G.power = totalDps(); drawPots();
   resultModal = null; hideModal(); closeCover(); updateCards();
@@ -1920,7 +1921,7 @@ function hurt(z, dmg, txt, kind){
     if (Math.random() < .4) parts.push({x: z.x-7*z.size, y: midY(z), vx: rand(-50,-10), vy: rand(-50,10), g: 200, life: .25, col:'#ffe9a0', r: 1.1});
     if (z.shield <= 0) for (let i=0;i<8;i++) parts.push({x: z.x-6*z.size, y: midY(z), vx: rand(-70,40), vy: rand(-110,-20), g: 320, life: rand(.4,.8), col:'#8b95a3', r: rand(1.4,3)});
   }
-  if (save.fx && kind && kind !== 'fire' && kind !== 'ice' && z.shield <= 0 && blood.length < 260 && Math.random() < (z.state === 'pile' ? .16 : .75)) setB(z), bleed(z.x + 2*z.size, midY(z) + rand(-4,4), kind === 'boom' ? -1.57 : -.25, kind === 'boom' ? 1.2 : .5, 150, z.d.boss ? 4 : 2, 1.3);
+  if (save.fx && kind && kind !== 'fire' && kind !== 'ice' && z.shield <= 0 && blood.length < 180 && Math.random() < (z.state === 'pile' ? .16 : .75)) setB(z), bleed(z.x + 2*z.size, midY(z) + rand(-4,4), kind === 'boom' ? -1.57 : -.25, kind === 'boom' ? 1.2 : .5, 150, z.d.boss ? 4 : 2, 1.3);
   if (z.type === 'nest' || z.type === 'heart') dmg = bossCap(z, dmg);
   z.hp -= dmg; if (kind !== 'fire' && z.flash <= -.12) z.flash = .05;
   if (txt && texts.length < 12 && (z.state !== 'pile' || Math.random() < .12)) texts.push({x: z.x + rand(-6,6), y: z.y - 26*z.size, txt: fmt(Math.max(1, Math.round(dmg))), life: .6, col: kind==='bullet' && z.shield>0 ? '#aab3c2' : '#fff', sz: 10});
@@ -2070,7 +2071,7 @@ let gibs=[], stains=[], ghosts=[], drops=[], vaults=[], blood=[], lens=[];
 const hop = {};             // 升级时士兵蹦一下
 const kc = {n:0, t:0, x:0, y:0};                 // 连杀计数
 // 地上的血迹画在一张离屏画布上，越积越多，慢慢变淡
-const BLOOD = 28, BWIN = 2.6, decs = Array.from({length: 12}, () => { const c = document.createElement('canvas'); c.width = 2800; c.height = 92; const g = c.getContext('2d'); g.setTransform(2,0,0,2,0,8); return {c, g, t0: -99, used: false}; });
+const BLOOD = 14, BWIN = 2, decs = Array.from({length: 8}, () => { const c = document.createElement('canvas'); c.width = 2800; c.height = 92; const g = c.getContext('2d'); g.setTransform(2,0,0,2,0,8); return {c, g, t0: -99, used: false}; });
 let decI = 0, bloodT = 0, dcx = decs[0].g, bloodKey = null;
 const wipe = l => { l.g.save(); l.g.setTransform(1,0,0,1,0,0); l.g.clearRect(0, 0, l.c.width, l.c.height); l.g.restore(); l.used = false; };
 function clearDecal(){ decs.forEach(wipe); stains = []; }
@@ -2086,17 +2087,17 @@ function splat(x, y, r){
   if (r > 2.6){ dcx.fillStyle = pal()[2]; el(x - r*.5, gy - r*.2, r*.45, r*.11); }
   dcx.globalAlpha = 1;
 }
-function addStain(x, y, r){ if (stains.length > 140) stains.shift(); stains.push({x, y, r, life: rand(22, 28), age0: bloodT, drip: rand(8,26), w: rand(.8,1.7), q: Math.random(), b: bI}); }
+function addStain(x, y, r){ if (stains.length > 80) stains.shift(); stains.push({x, y, r, life: rand(10, 14), age0: bloodT, drip: rand(8,26), w: rand(.8,1.7), q: Math.random(), b: bI}); }
 // 朝 ang 方向喷一股血
 function bleed(x, y, ang, spread, v, n, r){
-  n = Math.ceil(n * (calm ? .35 : 1) * clamp(1.15 - blood.length/520, .2, 1));
-  for (let i=0; i<n && blood.length < 520; i++){ const a = ang + rand(-spread, spread), s = v*rand(.35, 1.05);
+  n = Math.ceil(n * (calm ? .35 : 1) * clamp(1.15 - blood.length/340, .2, 1));
+  for (let i=0; i<n && blood.length < 340; i++){ const a = ang + rand(-spread, spread), s = v*rand(.35, 1.05);
     blood.push({x, y, vx: Math.cos(a)*s, vy: Math.sin(a)*s, r: (r||1.7)*rand(.5, 1.25), b: bI, c: bI*3 + Math.floor(rand(0,3)), gy: GROUND + rand(0, 17), life: 2.4}); }
 }
 const surf = x => { const c = Math.round((x - colX(0))/COL); return c >= 0 && c < colH.length && colH[c] > 0 ? GROUND + 2 - colH[c]*ROW : null; };
 function gib(k, z, x, y, vx, vy, o){
-  if (gibs.length > 190) gibs.shift();
-  gibs.push(Object.assign({k, x, y, vx, vy, a: rand(0,6), va: rand(-15,15), s: z.size, skin: z.d.skin, shirt: z.shirt, pants: z.d.pants, gy: GROUND + rand(1,16), life: rand(3.2,5), n: 0, cd: 0, wet: DRYG.has(k) ? 0 : rand(.5,1.1), q: Math.random(), b: bI}, o || {}));
+  if (gibs.length > 130) gibs.shift();
+  gibs.push(Object.assign({k, x, y, vx, vy, a: rand(0,6), va: rand(-15,15), s: z.size, skin: z.d.skin, shirt: z.shirt, pants: z.d.pants, gy: GROUND + rand(1,16), life: rand(1.8,3), n: 0, cd: 0, wet: DRYG.has(k) ? 0 : rand(.5,1.1), q: Math.random(), b: bI}, o || {}));
 }
 function deathFx(z, kind, dmg){
   setB(z);
@@ -2120,7 +2121,7 @@ const copyZ = z => Object.assign({}, z, {hp: 1, maxHp: 1, shield: 0, flash: 0, s
 // 爆开：血柱往四面飙，身子撕成几大块带着血线飞出去，再砸到地上
 function burstZ(z, pw){
   setB(z);
-  const s = z.size, y = midY(z), boss = z.d.boss, inPile = z.state === 'pile', few = calm || gibs.length > 150;
+  const s = z.size, y = midY(z), boss = z.d.boss, inPile = z.state === 'pile', few = calm || gibs.length > 100;
   const set = z.type === 'mini' ? ['head','meat','meat'] : boss ? null : few ? ['head','ribs','leg','meat'] : inPile ? ['head','ribs','arm','leg','meat','gut'] : ['head','ribs','hips','arm','arm','leg','leg','meat','meat','gut','eye'];
   const list = set || Array.from({length: calm ? 14 : 42}, (_, i) => ['meat','ribs','leg','arm','gut','meat','bone','hips','meat','eye'][i % 10]).concat('head');
   const cv = boss ? null : gibCol;
@@ -2147,6 +2148,26 @@ function shatterZ(z){
 // 断颈的位置（身子倒下时跟着转）
 function neckOf(o){ const z = o.z, th = fallA(o), lx = -1.5*z.size, ly = -18.5*z.size; return [z.x + lx*Math.cos(th) - ly*Math.sin(th), z.y + lx*Math.sin(th) + ly*Math.cos(th), th]; }
 function fallA(o){ const p = 1 - o.t/o.T; return p < .5 ? Math.sin(p*46)*.05 : -Math.pow((p-.5)/.32 > 1 ? 1 : (p-.5)/.32, 2)*1.5; }
+// 尸块越多，消失得越快
+function fxGibs(dt, top){
+  const k = 1 + Math.max(0, gibs.length - 60)/30;
+  for (const b of gibs){ b.life -= dt*k; if (b.rest) continue; bI = b.b;
+    b.vy += 470*dt; b.x += b.vx*dt; b.y += b.vy*dt; b.a += b.va*dt; b.cd -= dt;
+    if (b.wet > 0){ b.wet -= dt; if (Math.random() < dt*42) bleed(b.x, b.y, Math.atan2(b.vy, b.vx) + Math.PI, .5, 45, 1, 1.5); }      // 拖着血线
+    if (b.x < WALL_R + 2 && b.vx < 0 && b.y > top){ b.x = WALL_R + 2; b.vx *= -.3; if (b.wet > 0 && b.y < GROUND - 8){ addStain(WALL_R - rand(1,9), b.y, rand(2,4)); bleed(b.x, b.y, -.6, .9, 80, 3, 1.2); } }
+    const sy = b.cd <= 0 && b.vy > 0 ? surf(b.x) : null;                // 砸在尸堆上会弹起来往下滚
+    if (sy !== null && b.y >= sy && b.y < sy + 16){ b.y = sy; b.vy *= -.32; b.vx = b.vx*.5 + rand(25,80); b.va = rand(4,14); b.cd = .16; if (b.k !== 'ice' && b.wet !== 0) bleed(b.x, b.y, -1.57, 1, 70, 2, 1.2); }
+    if (b.y >= b.gy && b.vy > 0){ b.y = b.gy; const hard = b.vy > 130;
+      if (b.wet !== 0 && !DRYG.has(b.k) && b.n < 2){ splat(b.x, b.gy + 1, (b.n ? 1.8 : rand(2.6,4.6))*Math.min(1.7, b.s)); if (hard) bleed(b.x, b.y, -1.57, 1.15, 105, b.n ? 2 : 5, 1.3); }
+      if (++b.n > 3 || b.vy < 55){ b.rest = 1; b.a = b.k === 'leg' || b.k === 'arm' || b.k === 'bone' ? Math.round(b.a/Math.PI)*Math.PI + rand(-.2,.2) : b.a; } else { b.vy *= -.38; b.vx *= .55; b.va *= .55; } } }
+  gibs = gibs.filter(b => b.life > 0);
+}
+function fxBlood(dt, top){
+  for (const d of blood){ d.life -= dt; bI = d.b; d.vy += 520*dt; d.x += d.vx*dt; d.y += d.vy*dt;
+    if (d.vx < 0 && d.x < WALL_R && d.y > top && d.y < GROUND - 4){ d.life = 0; if (Math.random() < .16) addStain(WALL_R - rand(0,12), d.y, d.r*rand(.8,1.7)); }
+    else if (d.y >= d.gy){ d.life = 0; if (Math.random() < .22) splat(d.x, d.gy, d.r*rand(.6,1.5)); } }
+  blood = blood.filter(d => d.life > 0);
+}
 function updateFx(dt){
   for (const o of ghosts){ o.t -= dt; const z = o.z; setB(z); const p = 1 - o.t/o.T;
     if (o.kind === 'behead' && p < .88){ const [nx, ny, th] = neckOf(o), beat = .45 + .55*Math.pow(Math.abs(Math.sin(p*15)), 1.5); o.a = (o.a||0) + dt*150*beat; if (o.a >= 1){ const n = Math.floor(o.a); o.a -= n; bleed(nx, ny, -Math.PI/2 + th, .16, 250*beat*(1 - p*.45), n, 1.9); } }
@@ -2161,20 +2182,7 @@ function updateFx(dt){
       else if (o.kind === 'char' || o.kind === 'bone') for (let i=0;i<4;i++) gib('bone', z, z.x + rand(-5,5), z.y - rand(2,14), rand(-45,45), rand(-70,-10), {burnt: o.kind === 'char', life: rand(1.6,2.6)}); } }
   ghosts = ghosts.filter(o => o.t > 0); for (const q of bossQ) if ((q.t -= dt) <= 0) q.f(); bossQ = bossQ.filter(q => q.t > 0);
   const top = wallTopY();
-  for (const b of gibs){ b.life -= dt; if (b.rest) continue; bI = b.b;
-    b.vy += 470*dt; b.x += b.vx*dt; b.y += b.vy*dt; b.a += b.va*dt; b.cd -= dt;
-    if (b.wet > 0){ b.wet -= dt; if (Math.random() < dt*42) bleed(b.x, b.y, Math.atan2(b.vy, b.vx) + Math.PI, .5, 45, 1, 1.5); }      // 拖着血线
-    if (b.x < WALL_R + 2 && b.vx < 0 && b.y > top){ b.x = WALL_R + 2; b.vx *= -.3; if (b.wet > 0 && b.y < GROUND - 8){ addStain(WALL_R - rand(1,9), b.y, rand(2,4)); bleed(b.x, b.y, -.6, .9, 80, 3, 1.2); } }
-    const sy = b.cd <= 0 && b.vy > 0 ? surf(b.x) : null;                // 砸在尸堆上会弹起来往下滚
-    if (sy !== null && b.y >= sy && b.y < sy + 16){ b.y = sy; b.vy *= -.32; b.vx = b.vx*.5 + rand(25,80); b.va = rand(4,14); b.cd = .16; if (b.k !== 'ice' && b.wet !== 0) bleed(b.x, b.y, -1.57, 1, 70, 2, 1.2); }
-    if (b.y >= b.gy && b.vy > 0){ b.y = b.gy; const hard = b.vy > 130;
-      if (b.wet !== 0 && !DRYG.has(b.k) && b.n < 2){ splat(b.x, b.gy + 1, (b.n ? 1.8 : rand(2.6,4.6))*Math.min(1.7, b.s)); if (hard) bleed(b.x, b.y, -1.57, 1.15, 105, b.n ? 2 : 5, 1.3); }
-      if (++b.n > 3 || b.vy < 55){ b.rest = 1; b.a = b.k === 'leg' || b.k === 'arm' || b.k === 'bone' ? Math.round(b.a/Math.PI)*Math.PI + rand(-.2,.2) : b.a; } else { b.vy *= -.38; b.vx *= .55; b.va *= .55; } } }
-  gibs = gibs.filter(b => b.life > 0);
-  for (const d of blood){ d.life -= dt; bI = d.b; d.vy += 520*dt; d.x += d.vx*dt; d.y += d.vy*dt;
-    if (d.vx < 0 && d.x < WALL_R && d.y > top && d.y < GROUND - 4){ d.life = 0; if (Math.random() < .16) addStain(WALL_R - rand(0,12), d.y, d.r*rand(.8,1.7)); }
-    else if (d.y >= d.gy){ d.life = 0; if (Math.random() < .22) splat(d.x, d.gy, d.r*rand(.6,1.5)); } }
-  blood = blood.filter(d => d.life > 0);
+  fxGibs(dt, top); fxBlood(dt, top);
   for (const l of lens){ l.life -= dt; l.d += dt*rand(2,16); } lens = lens.filter(l => l.life > 0);
   if (kc.t > 0){ kc.t -= dt; if (kc.t <= 0){ if (kc.n >= 8) texts.push({x: kc.x, y: kc.y, txt: kc.n + ' 连爆！', life: 1.1, col: '#a2f75c', sz: Math.min(24, 14 + kc.n*.35)}); kc.n = 0; } }
   for (const v of vaults) v.t += dt; vaults = vaults.filter(v => v.t < .75);
@@ -2183,9 +2191,9 @@ function updateFx(dt){
     else { const e = matPos(d.k), p = Math.min(1, (d.t - .55)/.5), q = p*p*(3 - 2*p); d.x = d.x0 + (e[0]-d.x0)*q; d.y = d.y0 + (e[1]-d.y0)*q - Math.sin(p*3.14)*26; if (p >= 1){ d.done = 1; const el = $('#m_' + d.k); if (el){ el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); } } } }
   drops = drops.filter(d => !d.done);
 }
-function drawDecal(){ for (let i=1; i<=decs.length; i++){ const l = decs[(decI + i) % decs.length]; if (!l.used) continue; const a = clamp((BLOOD - (bloodT - l.t0))/10, 0, 1); if (a <= 0) continue; ctx.globalAlpha = a; ctx.drawImage(l.c, 0, GROUND - 4, l.c.width/2, l.c.height/2); } ctx.globalAlpha = 1; }
+function drawDecal(){ for (let i=1; i<=decs.length; i++){ const l = decs[(decI + i) % decs.length]; if (!l.used) continue; const a = clamp((BLOOD - (bloodT - l.t0))/6, 0, 1); if (a <= 0) continue; ctx.globalAlpha = a; ctx.drawImage(l.c, 0, GROUND - 4, l.c.width/2, l.c.height/2); } ctx.globalAlpha = 1; }
 function drawStains(){
-  for (const s of stains){ const L = s.r + s.drip*Math.min(1, (bloodT - s.age0)/3.7); ctx.globalAlpha = clamp(s.life/9, 0, 1)*.9;
+  for (const s of stains){ const L = s.r + s.drip*Math.min(1, (bloodT - s.age0)/3.7); ctx.globalAlpha = clamp(s.life/5, 0, 1)*.9;
     const P = pals[s.b]; ctx.fillStyle = P[0]; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 7); ctx.arc(s.x + s.r*.9, s.y - s.r*.5, s.r*.42, 0, 7); ctx.fill(); ctx.fillRect(s.x - s.w/2, s.y, s.w, L); ctx.fillRect(s.x + s.r*.45, s.y, s.w*.7, L*.55);
     ctx.fillStyle = P[1]; ctx.beginPath(); ctx.arc(s.x - s.r*.12, s.y - s.r*.12, s.r*.66, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(s.x, s.y + L, s.w*.8, 0, 7); ctx.fill(); }
   ctx.globalAlpha = 1;
@@ -3025,11 +3033,12 @@ function drawMark(z, pile){
   if (z.ward > 0){ const r = 15*z.size, y = midY(z); ctx.strokeStyle = `rgba(255,226,130,${.55 + .2*Math.sin(G.time*6)})`; ctx.lineWidth = 1.3; ctx.fillStyle = 'rgba(255,226,130,.13)'; ctx.beginPath(); ctx.ellipse(z.x, y, r*.78, r, 0, 0, 7); ctx.fill(); ctx.stroke(); }
   if (z.mark > 0){ const r = 5.5, y = midY(z); ctx.strokeStyle = 'rgba(255,90,60,.9)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(z.x, y, r, 0, 7); for (const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){ ctx.moveTo(z.x + a*3, y + b*3); ctx.lineTo(z.x + a*8, y + b*8); } ctx.stroke(); }
   if (z.cores) z.cores.forEach((h, i) => { if (h <= 0) return; const [x, y] = corePos(z, i), q = .75 + .25*Math.sin(G.time*7 + i*2); glow('255,110,240', x, y, 13); ell('#ffd0fa', x, y, 4.4*q); ell('#ff5fe0', x, y, 2.8*q); ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, 8, -1.57, -1.57 + 6.283*h/z.coreMax); ctx.stroke(); });
-  if ((z.hp < z.maxHp || z.lay > 0) && (!pile || d.boss || z.lvl >= colH[z.col] - 2)){
-    const w = 16*Math.min(1.8, z.size), y = z.y - (z.type === 'priest' ? 36 : 31)*z.size; box('rgba(10,8,14,.75)', z.x - w/2 - .7, y - .7, w + 1.4, 4); box(d.boss ? '#c86bff' : '#e2534a', z.x - w/2, y, w*clamp(z.hp/z.maxHp,0,1), 2.6); box('rgba(255,255,255,.3)', z.x - w/2, y, w*clamp(z.hp/z.maxHp,0,1), .8);
-    if (z.shield > 0) box('#c3ccd8', z.x - w/2, y - 2.8, w*clamp(z.shield/z.maxShield,0,1), 1.9);
-    if (z.lay > 0) for (let i=0; i<z.lay; i++) box('#8feaff', z.x - w/2 + i*w/z.layM, y - 3, w/z.layM - .5, 2.1);
-  }
+  if ((z.hp < z.maxHp || z.lay > 0) && (!pile || d.boss || z.lvl >= colH[z.col] - 2)) zBar(z, d);
+}
+function zBar(z, d){
+  const w = 16*Math.min(1.8, z.size), y = z.y - (z.type === 'priest' ? 36 : 31)*z.size; box('rgba(10,8,14,.75)', z.x - w/2 - .7, y - .7, w + 1.4, 4); box(d.boss ? '#c86bff' : '#e2534a', z.x - w/2, y, w*clamp(z.hp/z.maxHp,0,1), 2.6); box('rgba(255,255,255,.3)', z.x - w/2, y, w*clamp(z.hp/z.maxHp,0,1), .8);
+  if (z.shield > 0) box('#c3ccd8', z.x - w/2, y - 2.8, w*clamp(z.shield/z.maxShield,0,1), 1.9);
+  if (z.lay > 0) for (let i=0; i<z.lay; i++) box('#8feaff', z.x - w/2 + i*w/z.layM, y - 3, w/z.layM - .5, 2.1);
 }
 function drawDig(z){ // 地下走：只看得见一溜拱起来的土
   ctx.save(); ctx.translate(z.x, z.y); const s = z.size; for (let i=5; i>=0; i--) ell(i ? '#4f3d2b' : '#7a5f42', i*7*s, 1, (6.5 - i*.75)*s, (3.6 - i*.4 + (i ? 0 : Math.sin(G.time*16)*.7))*s); ell('#a5835c', -1.5*s,-1.6*s, 3*s, 1.3*s); ctx.restore();
@@ -3452,15 +3461,20 @@ function buildFighters(want){
   const old = fighters; fighters = []; UNITS.forEach((u, i) => { if (u.out) for (let k=0; k<want[i]; k++) fighters.push(old.find(f => f.u === u && f.k === k) || {u, k, x: WALL_R + 12, y: wallTopY(), gy: GROUND + 3 + rand(0,10), hp: 1, cd: k*.3, dir: 1, m:'idle', ph: 0, st:'drop', vy: -60, t: 0}); });
 }
 const uDmg = u => unitDmg(u, uLv(u))*B.dmg*dynMul()*(cmdOn ? 1 + .04*gl('cmd') : 1)*(u.out ? (1 + .5*(G.cards.warr||0))*(1 + .1*tl('war') + .12*tk('d4') + (hasR('whet') ? .4 : 0)) : 1);
+// 找最近的目标，顺便数一数贴身的有几只
+function fgScan(f, g, edge, lim){
+  let b = null, bd = 1e9, n = 0, held = 0;
+  for (const z of zombies){ if (z.dead || !canAim(z) || z.state === 'pile' && z.col < pileN() - 1 || z.state === 'climb' || z.state === 'fly' || z.state === 'toss' || z.state === 'fling' || z.x > lim + 40) continue; const dx = Math.abs(z.x - f.x);
+      if (dx < 17){ n += z.d.boss ? 4 : z.d.bulk; if (!z.d.boss && held < (g || f.u.id === 'mech' ? 5 : 2) && z.state === 'walk'){ held++; z.hold = Math.max(z.hold||0, .18); } } const q = dx + (z.x < f.x ? -12 : 0) - (z.d.boss ? 8 : 0); if (z.x >= edge - 22 && q + (z.state === 'pile' ? 60 : 0) < bd){ bd = q + (z.state === 'pile' ? 60 : 0); b = z; } }
+  return [b, bd, n];
+}
 function updateFighters(dt, rate){
   const edge = colX(pileN()) + 10, sc = Math.max(1, FIELD_W/420), lim = WALL_R + (FIELD_W - WALL_R)*.72, md = hasU('medic') ? 1.8 + .63*elK('medic', 1) : 1;
   for (const f of fighters){ const u = f.u, g = u.id === 'guard', reach = g ? 17 : u.id === 'mech' ? 34 : 26;
     if (f.st === 'ko'){ f.t -= dt*md*(1 + .5*(G.cards.warr||0)); if (f.t <= 0) Object.assign(f, {st:'drop', x: WALL_R + 12, y: wallTopY() - 4, vy: -70, hp: 1, m:'idle'}); continue; }
     if (f.st === 'drop'){ f.vy += 420*dt; f.y += f.vy*dt; f.x += 46*dt; f.dir = 1; if (f.y >= f.gy){ f.y = f.gy; f.st = 'up'; dirt(f.x, 5); } continue; }
     if (u.id === 'mech') mechUp(f, dt); f.cd -= dt; if (f.m === 'hit'){ f.ph += dt*5; if (f.ph >= 1){ f.m = 'idle'; f.ph = 0; } }
-    let b = null, bd = 1e9, n = 0, held = 0;
-    for (const z of zombies){ if (z.dead || !canAim(z) || z.state === 'pile' && z.col < pileN() - 1 || z.state === 'climb' || z.state === 'fly' || z.state === 'toss' || z.state === 'fling' || z.x > lim + 40) continue; const dx = Math.abs(z.x - f.x);
-      if (dx < 17){ n += z.d.boss ? 4 : z.d.bulk; if (!z.d.boss && held < (g || u.id === 'mech' ? 5 : 2) && z.state === 'walk'){ held++; z.hold = Math.max(z.hold||0, .18); } } const q = dx + (z.x < f.x ? -12 : 0) - (z.d.boss ? 8 : 0); if (z.x >= edge - 22 && q + (z.state === 'pile' ? 60 : 0) < bd){ bd = q + (z.state === 'pile' ? 60 : 0); b = z; } }
+    let [b, bd, n] = fgScan(f, g, edge, lim);
     if (n && f.sup !== 'heal') f.hp -= dt/(1 + elV(f, 'hp')/100)*Math.min(n, 10)*(g ? .026 : u.id === 'mech' ? .011/(1 + .12*gl('mech')) : .05)/(1 + .2*gl('guard')*(g ? 1 : .5))/(1 + .5*(G.cards.warr||0))/(1 + .1*tl('war') + .12*tk('d4') + .2*tk('c11') + ts('fhp')); else if (!f.bit) f.hp = Math.min(1, f.hp + dt*.08*md);
     // 被咬：不包扎就一直掉血，倒下后会站起来变成僵尸
     if (n && !f.bit && u.id !== 'mech' && pzOn() && f.hp < .7 && Math.random() < dt*.1*(g ? .5 : 1)){ f.bit = 1; f.cure = 0; texts.push({x: f.x, y: f.y - 36, txt:'被咬了！', life: 1, col:'#ff7a6a', sz: 13}); sfx('zhurt', f.x, 1); }
@@ -4059,10 +4073,10 @@ function banner(t, s, red, ms){
 let overlayOpen = false;    // 任务/图鉴/选关/设置是否打开
 function showModal(title, html, btns, overlay){
   overlayOpen = !!overlay;
-  $('#mTitle').textContent = title; $('#mBody').innerHTML = html; $('#mBody').scrollTop = 0;
+  $('#mTitle').textContent = title; $('#mBody').innerHTML = html;
   const wrap = $('#mBtns'); wrap.innerHTML = '';
   btns.forEach(b => { const e = document.createElement('button'); e.textContent = b.t; if (b.cls) e.className = b.cls; e.onclick = b.f; wrap.appendChild(e); });
-  $('#modalWrap').classList.add('show');
+  $('#modalWrap').classList.add('show'); $('#mBody').scrollTop = 0;   // 要等显示出来再滚，藏着的时候设了不算
 }
 function hideModal(){ overlayOpen = false; $('#modalWrap').classList.remove('show'); }
 // 结算弹窗上叠开任务/设置，关闭后回到结算弹窗
@@ -4136,6 +4150,8 @@ function setHtml(el, h){ if (el._h !== h){ el.innerHTML = h; el._h = h; } }
 function setBtn(btn, html, cls, dis){ setHtml(btn, html); btn.className = 'buy' + (cls ? ' ' + cls : ''); btn.disabled = !!dis; }
 function updatePanel(){
   $('#panel').classList.toggle('run', !!G.run); endPanel(); $('#dpsTxt').textContent = fmt(totalDps()*(G.run ? B.dmg*B.rate : 1)); if (G.run){ runPanel(); const a2 = $('#autoBtn'); setHtml($('#autoTxt'), '技能' + (save.auto ? '自动' : '手动')); a2.classList.toggle('on', save.auto); updateSkills(); return; }
+  // 兵种列表在研发中心里，没打开就不刷新
+  if (!labOn){ $('#dpsTxt').textContent = fmt(totalDps()*(G.endless ? B.dmg*B.rate*dynMul() : 1)); setHtml($('#autoTxt'), '技能' + (save.auto ? '自动' : '手动')); $('#autoBtn').classList.toggle('on', save.auto); updateSkills(); return; }
   // 城墙
   const W = rowEls.wall, L = save.wall;
   W.lv.textContent = L + '级'; W.n.textContent = '城墙'; W.sm.textContent = '高 ' + meters(L) + ' 米';
@@ -4457,7 +4473,7 @@ const labTodo = () => !G.run && UNITS.some(u => unlockedUnit(u) && !save.units[u
 // 从墙后面的楼进来有推镜头，从主页进来只关一次门
 function openLab(tab){ if (labOn || labBusy) return; if (tab) labTab = tab; if (!save.seen._lab){ save.seen._lab = 1; $('#rdBtn').classList.remove('new'); } gateGo(() => labShow(true), coverOpen ? '' : 'in'); }
 function closeLab(){ if (!labOn || labBusy) return; gateGo(() => { labShow(false); if (coverOpen) refreshHome(); }, coverOpen ? '' : 'out'); }
-function labShow(on){ labOn = on; const e = $('#lab'); e.classList.toggle('on', on); e.setAttribute('aria-hidden', !on); if (on){ e.classList.toggle('home', coverOpen); $('#labBack').textContent = coverOpen ? '‹ 返回主页' : '‹ 返回城墙'; labT = labT0 = 0; setLabTab(labTab); updatePanel(); $('#labBack').focus({preventScroll: true}); } }
+function labShow(on){ labOn = on; const e = $('#lab'); e.classList.toggle('on', on); e.setAttribute('aria-hidden', !on); if (on){ e.classList.toggle('home', coverOpen); $('#labBack').textContent = coverOpen ? '‹ 返回主页' : '‹ 返回城墙'; labT = labT0 = 0; setLabTab(labTab); updatePanel(); if (coverOpen && S > 0 && FIELD_W > 0){ camera(true); draw(); } /* 墙上那块监视器要有画面 */ $('#labBack').focus({preventScroll: true}); } }
 function labOff(){ if (labOn) labShow(false); } // 回主页时直接关掉
 function setLabTab(t){ labTab = t; $('#labTabs').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); for (const [q, l] of [['U','u'],['R','gr'],['E','e'],['F','f'],['P','p']]) $('#tab' + q).style.display = l.includes(t) ? '' : 'none'; $('#panel').scrollTop = 0; labTabR(); labTabE(); labTabF(); labTabP(); labFl = .5; labInfo(); }
 function rdCard(r){
@@ -4851,7 +4867,7 @@ function schKill(z, kind){
   }
 }
 function corpseBoom(x, y, k){ bump('cb'); boom(x, y, 36, G.E*k, {echo: 1, fling: awake('corpse', 4) ? 2 : 0, burn: awake('corpse', 2) ? G.E*.15 : 0});
-  if (save.fx && blood.length < 420) bleed(x, y, -1.57, 1.3, 230, 7, 2.2); }
+  if (save.fx && blood.length < 280) bleed(x, y, -1.57, 1.3, 230, 7, 2.2); }
 function meteor(x){ shots.push({kind:'meteor', x0: x + 130, y0: wallTopY() - 150, tx: x, ty: GROUND - 6, t: 0, T: .55, arc: 0, dmg: G.E*1.3, r: 52}); }
 const someX = () => { const l = zombies.filter(z => !z.dead && z.x < FIELD_W); return l.length ? pickOf(l).x + rand(-12, 12) : rand(WALL_R + 40, FIELD_W - 20); };
 function schTick(dt){
@@ -5586,7 +5602,7 @@ function stepTalk(s){ const r = G.run; if (s.res) return showModal(s.nm, `<div c
   showModal('选择谈心对象', `<div class="crew">${r.crew.map((m,i) => mateCard(r, m, i, 1)).join('')}</div>`, [{t:'返回', cls:'sec', f: () => backCamp(s)}], true);
   $('#mBody').querySelectorAll('.mate').forEach(b => b.onclick = () => { const m = r.crew[+b.dataset.i], p = r.crew.find(o => o !== m && isPair(r, o, m)), d = (r.dead||[])[0]; m.hurt = 0; m.xp += 5; if (mateLv(m) >= 3 && !m.sp) r.todo.splice(1, 0, {k:'spec', m: m.i}); addHeart(r, 1); s.nm = m.n; (r.log = r.log || []).push('talk.' + m.t); s.res = (m.mad > 0 && d ? `${m.n}一直在擦${d.n}留下的那把枪，说以后要带着它守夜。<br>` : '') + TRAITS[m.t].say + '<br>' + (p ? `${p.n}也凑过来聊了几句，两个人笑了半天。` : `聊完之后，${m.n}看起来轻松了不少。`); runNext(); }); }
 function stepShop(s){ s.re = s.re || 0; const rc = !s.re && (hasR('ticket') || hasT('e4') || bank().t >= 500) ? 0 : 12 + s.re*10, r = G.run, top = overlayOpen ? $('#mBody').scrollTop : 0;
-  showModal('商店', runHead() + '<div class="dim" style="margin-bottom:7px">每持有 25 弹壳，战斗胜利后获得 3 弹壳利息，最多 12</div>' + bankBar(s) + '<div class="deal">' + s.stock.map((x, i) => { const it = shopItem(x); return cardBtn(it, i, x.sold || it.full || r.shell < x.cost ? 'disabled' : ''); }).join('') + '</div>', [{t: rc ? `刷新商品（${rc} 弹壳）` : '刷新商品（免费）', cls:'sec', f: () => { if (r.shell < rc) return; r.shell -= rc; const F = ['wall','heal','food','hope','shd'], keep = s.stock.filter(x => F.includes(x.k)); s.stock = rollShop().filter(x => !F.includes(x.k)).concat(keep); s.re++; persist(); syncRun(); stepShop(s); }}, {t:'离开', f: stepDone}], true);
+  showModal('商店', runHead() + '<div class="dim" style="margin-bottom:7px">每持有 25 弹壳，战斗胜利后获得 3 弹壳利息，最多 12</div>' + bankBar(s) + '<div class="deal shp">' + s.stock.map((x, i) => { const it = shopItem(x); return cardBtn(it, i, x.sold || it.full || r.shell < x.cost ? 'disabled' : ''); }).join('') + '</div>', [{t: rc ? `刷新商品（${rc} 弹壳）` : '刷新商品（免费）', cls:'sec', f: () => { if (r.shell < rc) return; r.shell -= rc; const F = ['wall','heal','food','hope','shd'], keep = s.stock.filter(x => F.includes(x.k)); s.stock = rollShop().filter(x => !F.includes(x.k)).concat(keep); s.re++; persist(); syncRun(); stepShop(s); }}, {t:'离开', f: stepDone}], true);
   $('#mBody').scrollTop = top; $('#mBody').querySelectorAll('.card').forEach(b => b.onclick = () => { const x = s.stock[+b.dataset.i]; if (x.sold || r.shell < x.cost || shopItem(x).full) return; r.shell -= x.cost; shopItem(x).take(); x.sold = 1; persist(); syncRun(); stepShop(s); }); bankBind(s); }
 
 /* ---- 多步剧情：每一步都接着上一步，前面选了什么后面会找上门 ---- */
@@ -6270,10 +6286,10 @@ function updateRob(dt){
   if (G.state !== 'play') return;
   for (const z of zombies.slice()){ if (z.dead || !z.d.human || z.state !== 'walk') continue; const e = robEdge(), sp = fz*(z.slowT > 0 ? .55 : 1), stuck = z.hold > .25;
     if (z.flee){ if (!stuck){ z.hold = .2; z.x += z.speed*(z.d.boss ? 1.5 : 1.35)*dt*sp; z.phase += dt*8; } if (z.x > FIELD_W + 14){ z.dead = true; if (!z.extra) G.killed++; if (z.bag) banner('有人跑掉了', `带走了 ${z.bag} 弹壳`, false, 1300); } continue; }
-    if (z.type === 'gunr'){ if (z.x > FIELD_W*(z.sx = z.sx || rand(.56, .72))) continue; z.hold = Math.max(z.hold, .2); z.sT = (z.sT === undefined ? 1.2 : z.sT) - dt*sp; z.age = (z.age||0) + dt; if (z.age > 26){ z.flee = 1; continue; }
+    if (z.type === 'gunr'){ if (z.x > FIELD_W*(z.sx = z.sx || rand(.56, .72))) continue; z.hold = Math.max(z.hold||0, .2); z.sT = (z.sT === undefined ? 1.2 : z.sT) - dt*sp; z.age = (z.age||0) + dt; if (z.age > 26){ z.flee = 1; continue; }
       if (z.sT <= 0){ z.sT = 3.6; const l = soldiers.filter(s => s.stun <= 0); if (l.length){ const s = pickOf(l); s.stun = 1.5*(cmdOn ? .5 : 1)*B.stun; rShots.push({a: z.x - 9*z.size, b: z.y - 15*z.size, c: s.x, d: s.y - 8, l: .16}); sfx('rifle', z.x); texts.push({x: s.x, y: s.y - 22, txt:'压制', life: .8, col:'#ffc48a', sz: 11}); } } continue; }
     if (z.d.boss && !z.smk && z.hp < z.maxHp*.5){ z.smk = 1; z.sm = 3; banner('盗贼头目扔出了烟雾弹', '', true, 1500); sfx('boom', z.x, 26); } if (z.sm > 0) z.sm -= dt;
-    if (z.x <= e + 6){ z.hold = Math.max(z.hold, .2); z.sT = (z.sT === undefined ? .7 : z.sT) - dt*sp; if (z.sT <= 0){ z.sT = 1.5; robGrab(z); } } }
+    if (z.x <= e + 6){ z.hold = Math.max(z.hold||0, .2); z.sT = (z.sT === undefined ? .7 : z.sT) - dt*sp; if (z.sT <= 0){ z.sT = 1.5; robGrab(z); } } }
 }
 function drawRob(){
   for (const z of rGone) drawZombie(z);
@@ -7398,7 +7414,7 @@ function glFx(dt){
 }
 function glDraw(){
   if (!glOn || coverOpen) return; const X = GX, now = performance.now(), ms = now - X.t; X.t = now; const dt = overlayOpen ? 0 : Math.min(.05, ms/1000);
-  if (ms < 400){ X.ms += (ms - X.ms)*.04; if (++X.n > 240 && X.ms > 34 && !X.keep){ X.n = 0; X.low++; if (X.low > 1){ glOff(); return; } } }
+  if (ms < 400){ X.ms += (Math.min(ms, 60) - X.ms)*.04; if (++X.n > 240 && X.ms > 34 && !X.keep){ X.n = 0; X.low++; if (X.low > 1){ glOff(); return; } } }
   const R = X.low ? 1 : DPR; if (X.cw !== CW || X.ch !== CH || X.dp !== R || X.pw !== cv.width || X.ph !== cv.height){ X.cw = CW; X.ch = CH; X.dp = R; X.pw = cv.width; X.ph = cv.height; X.app.renderer.resize(CW, CH, R); const o = X.sp.texture; X.sp.texture = PIXI.Texture.from(cv, true); if (o !== X.sp.texture) o.destroy(false); X.sp.setSize(CW, CH); X.u.uSize = new Float32Array([CW, CH]); }
   X.sp.texture.source.update(); if (dt) glFx(dt);
   for (const P of [X.fog, X.norm, X.add]) P.i = 0;
@@ -7426,6 +7442,7 @@ function oops(e){
   if (++errN > 20){ errN = 0; shots = []; later = []; bolts = []; tracers = []; parts = []; pools = []; planes = []; lens = []; blood = []; gibs = []; ghosts = []; bossQ = []; for (const z of zombies) if (!isFinite(z.x + z.y + z.hp)) z.dead = true; zombies = zombies.filter(z => !z.dead); }
 }
 let mmN = 0;
+function subN(all, sp){ return sp; }                 // 一帧分几步算
 function step(now){
   const dt = clamp((now - last)/1000, 0, .05); last = now;
   // 打开任务/图鉴/选关/设置时暂停战斗
@@ -7433,7 +7450,7 @@ function step(now){
   if (!(S > 0) || !(FIELD_W > 0)){ camera(true); return; }
   if (G.slowmo > 0) G.slowmo -= dt;
   if (!overlayOpen) ageBlood(dt);
-  const d = G.slowmo > 0 && !calm ? dt*.35 : dt, n = save.speed; for (let i=0; i<n && !overlayOpen; i++) update(d, i < n - 1 ? 0 : d*n);
+  const d = G.slowmo > 0 && !calm ? dt*.35 : dt, all = d*save.speed, n = subN(all, save.speed); for (let i=0; i<n && !overlayOpen; i++) update(all/n, i < n - 1 ? 0 : all);
   camera(false);
   draw(); glDraw(); frameLab(dt);
   updateTop();
