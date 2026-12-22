@@ -839,7 +839,7 @@ function audioOn(){
   setVol();
 }
 function setVol(){ if (aOut) aOut.gain.setTargetAtTime(save.mute ? 0 : save.vol*save.vol*1.3, AC.currentTime, .03); }
-function env(g, t, a, v, d){ g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); }
+function env(g, t, a, v, d){ g.gain.value = 0; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); }
 function route(node, pan, rv){ let e = node; if (pan && AC.createStereoPanner){ e = AC.createStereoPanner(); e.pan.value = clamp(pan, -1, 1); node.connect(e); } e.connect(aOut); if (rv && aRev){ const g = AC.createGain(); g.gain.value = rv; e.connect(g); g.connect(aRev); } }
 const done = s => { aLive++; s.onended = () => { aLive--; }; };
 // 噪声：滤波类型、起止频率、时长、音量
@@ -857,7 +857,7 @@ function groan(f0, f1, dur, v, pan, o){ o = o || {};
   am.type = 'sine'; am.frequency.value = rand(24,34); ag.gain.value = .3; body.gain.value = .6; am.connect(ag); ag.connect(body.gain);
   br.buffer = aNoise; br.loop = true; bf.type = 'bandpass'; bf.frequency.value = 1100; bf.Q.value = .5; bg.gain.value = o.br || .3; br.connect(bf); bf.connect(bg); bg.connect(body); s.connect(body); sg.gain.value = .55; sub.connect(sg); sg.connect(body);
   const a = pickOf(VOW), b = pickOf(VOW), vo = rand(.88,1.12)*(o.f||1); [[4,1.5],[6,.75],[7,.14]].forEach(([q, g], i) => { const F = mk('BiquadFilter'), w = mk('Gain'); F.type = 'bandpass'; F.Q.value = q; F.frequency.setValueAtTime(a[i]*vo*.9, t); F.frequency.linearRampToValueAtTime(a[i]*vo*1.08, t + dur*.3); F.frequency.linearRampToValueAtTime(b[i]*vo*.84, end); w.gain.value = g; body.connect(F); F.connect(w); w.connect(lp); });
-  lp.type = 'lowpass'; lp.frequency.setValueAtTime(o.lp || 2300, t); lp.frequency.linearRampToValueAtTime((o.lp || 2300)*.55, end); lp.connect(out); out.gain.setValueAtTime(.0001, t); out.gain.linearRampToValueAtTime(v, t + Math.min(.12, dur*.24)); out.gain.linearRampToValueAtTime(v*.75, t + dur*.55); out.gain.exponentialRampToValueAtTime(.0001, end + .06); route(out, pan, o.rv === undefined ? .3 : o.rv);
+  lp.type = 'lowpass'; lp.frequency.setValueAtTime(o.lp || 2300, t); lp.frequency.linearRampToValueAtTime((o.lp || 2300)*.55, end); lp.connect(out); out.gain.value = 0; out.gain.setValueAtTime(.0001, t); out.gain.linearRampToValueAtTime(v, t + Math.min(.12, dur*.24)); out.gain.linearRampToValueAtTime(v*.75, t + dur*.55); out.gain.exponentialRampToValueAtTime(.0001, end + .06); route(out, pan, o.rv === undefined ? .3 : o.rv);
   for (const x of [s, sub, jit, wob, am, br]){ x.start(t); x.stop(end + .1); } done(s);
 }
 const seq = (a, v, gap, type, dur) => a.forEach((f, i) => { tn(type || 'triangle', f, f, dur || .28, v, {at: i*gap, rv: .3}); tn('sine', f*2, f*2, (dur || .28)*.6, v*.25, {at: i*gap}); });
