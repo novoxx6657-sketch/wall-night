@@ -363,6 +363,13 @@ button:focus-visible{outline:2px solid #ffd65a;outline-offset:1px}
 #boo{position:fixed;inset:0;z-index:100000;background:#050308;display:flex;align-items:center;justify-content:center;pointer-events:none;animation:booo .78s forwards}#boo canvas{width:min(92vw,92vh);height:min(92vw,92vh);animation:booz .78s cubic-bezier(.1,.9,.2,1) forwards}
 @keyframes booz{0%{transform:scale(.25);opacity:0}18%{opacity:0}26%{transform:scale(1.15) rotate(-4deg);opacity:1}40%{transform:scale(1.3) rotate(4deg)}55%{transform:scale(1.35) rotate(-3deg)}100%{transform:scale(1.5);opacity:1}}@keyframes booo{0%,72%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){#boo canvas{animation:none}}
+
+.seedr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding:10px 12px;border:1px solid rgba(150,170,210,.22);border-radius:10px;background:rgba(16,20,34,.55)}
+.seedr input{flex:1 1 130px;min-width:0;height:38px;padding:0 10px;border-radius:8px;border:1px solid rgba(150,170,210,.35);background:#0d111d;color:#fff;font:600 16px/1 inherit;font-family:inherit;letter-spacing:1px}
+.seedr input::placeholder{color:#8a94aa;font-weight:400;font-size:13px;letter-spacing:0}.seedr input:focus{outline:2px solid var(--lamp)}
+.seedr button{height:38px;padding:0 12px;border-radius:8px;border:1px solid rgba(150,170,210,.35);background:#2a3350;color:#e8ecf4;font-size:13px}.seedr i{flex:1 0 100%;font-style:normal;font-size:12px;color:#9aa5bb;text-align:left}
+.sdb{text-align:center;font-size:12px;color:#9aa5bb;margin-top:6px}.sdb button{border:1px solid rgba(150,170,210,.35);border-radius:6px;background:#1a2136;color:#ffe2a0;font-size:13px;font-weight:700;letter-spacing:1px;padding:4px 10px;min-height:28px}
+.mk{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:6px}.mk span{font-size:12px;color:#aeb8cc;background:rgba(40,50,78,.5);border-radius:6px;padding:3px 8px}.mk b{color:#ffe2a0;margin-right:6px}
 </style>
 </head>
 <body>
@@ -3070,7 +3077,7 @@ function stepTale(s){
   const r = G.run, e = TALES[s.l][Math.min(2, r.act)], L = LINES[s.l];
   if (s.res) return showModal(e.name, `<div class="evi">${L.icon}</div><div class="tale">${s.res}</div>${hText(s.h)}`, [{t:'继续', f: stepDone}], true);
   showModal(e.name, runHead() + `<div class="evi">${L.icon}</div><div class="tale" style="margin-bottom:12px">${e.text}</div>` + e.opts.map((o,i) => `<button class="card${o.end ? ' r3' : o.go ? ' r2' : ''}" data-i="${i}" ${o.ok && !o.ok(r) ? 'disabled' : ''}><span class="cx"><b>${o.t}</b><i>${o.d}${o.h ? '　' + hText(o.h) : ''}</i></span></button>`).join(''), [], true);
-  $('#mBody').querySelectorAll('.card').forEach(b => b.onclick = () => { const o = e.opts[+b.dataset.i]; addHeart(r, o.h); s.h = o.h; (r.log = r.log || []).push(s.l + r.act + b.dataset.i); s.res = o.f(r); r.line[s.l] = o.go || o.end ? r.act + 1 : -1; if (o.end) r.end = s.l; persist(); runNext(); });
+  $('#mBody').querySelectorAll('.card').forEach(b => b.onclick = () => { const o = e.opts[+b.dataset.i]; addHeart(r, o.h); s.h = o.h; (r.log = r.log || []).push(s.l + r.act + b.dataset.i); s.res = SD('opt', () => o.f(r), 1); r.line[s.l] = o.go || o.end ? r.act + 1 : -1; if (o.end) r.end = s.l; persist(); runNext(); });
 }
 const bossOfRun = r => r.act === 3 || r.act === 2 && r.end && r.end !== 'brick' && r.end !== 'folk' ? r.act === 3 ? (r.end === 'heart' ? 'heart' : 'brick') : r.end : null;
 const bossName = r => { const e = bossOfRun(r); return e === 'brick' ? '长夜 · 一更' : e && ENDS[e].boss || ZT[ACTB(r)].name; };
@@ -3709,13 +3716,13 @@ const runSlots = () => { const L = G.run.wall + (hasR('boots') ? 2 : 0) + 2*(G.r
 const squadN = () => Object.values(G.run.units).reduce((a,b) => a + b, 0);
 
 /* ---- 路线图 ---- */
-function openSquad(){
-  let asc = Math.min(save.asc||0, 8), sq = 0;
+function openSquad(sd0){
+  let asc = Math.min(save.asc||0, 8), sq = 0, sd = sdNorm(sd0);
   const show = () => {
     showModal('远征', `<div class="dim" style="margin-bottom:8px">远征共三幕，分别有 9、11、13 层。每次移动消耗 1 步，步数刚好够沿最短路线走到首领。步数耗尽后，每个节点都会变成尸潮。集齐三把钥匙可以进入隐藏的第四幕。兵种等级不带入远征，永久强化效果减半。</div>` +
       SQUADS.map((s, i) => `<button class="card sq${i===sq?' r2':''}" data-i="${i}"><span class="sqs">${Object.keys(s.units).map(id => `<span>${soldierSvg(UNITS.find(u => u.id === id))}<b>${s.units[id]}</b></span>`).join('')}</span><span class="cx"><b>${s.name}</b><i>${s.desc}<br>${relicOf(s.relic).icon} ${relicOf(s.relic).name}：${relicOf(s.relic).desc}<br>会 ${SQSK[s.id].map(id => { const k = SKILLS.find(q => q.id === id); return k.icon + ' ' + k.name; }).join('、')}</i></span></button>`).join('') +
-      `<div class="crisis"><button data-d="-1" ${asc<=0?'disabled':''} aria-label="降低难度">−</button><div><b>危机 ${asc}</b><span>${asc ? CRISIS.slice(1, asc+1).join('；') : '普通难度'}</span></div><button data-d="1" ${asc>=Math.min(8, save.asc||0)?'disabled':''} aria-label="提高难度">＋</button></div>${(save.asc||0) < 8 ? `<div class="dim">通关危机 ${save.asc||0} 解锁下一级</div>` : ''}`,
-      [{t:'返回', cls:'sec', f: () => G.state === 'over' ? openCover() : coverOpen0 ? openCover() : closeOverlay()}, {t:`结局 ${endN0()}/${EK.length}`, cls:'sec', f: () => openEnds(show)}, {t:'出发', f: () => newRun(SQUADS[sq], asc)}], true);
+      `<div class="crisis"><button data-d="-1" ${asc<=0?'disabled':''} aria-label="降低难度">−</button><div><b>危机 ${asc}</b><span>${asc ? CRISIS.slice(1, asc+1).join('；') : '普通难度'}</span></div><button data-d="1" ${asc>=Math.min(8, save.asc||0)?'disabled':''} aria-label="提高难度">＋</button></div>${(save.asc||0) < 8 ? `<div class="dim">通关危机 ${save.asc||0} 解锁下一级</div>` : ''}` + seedRow(sd),
+      [{t:'返回', cls:'sec', f: () => G.state === 'over' ? openCover() : coverOpen0 ? openCover() : closeOverlay()}, {t:`结局 ${endN0()}/${EK.length}`, cls:'sec', f: () => openEnds(show)}, {t:'出发', f: () => newRun(SQUADS[sq], asc, sd)}], true); seedBind(v => sd = v);
     $('#mBody').querySelectorAll('.sq').forEach(b => b.onclick = () => { sq = +b.dataset.i; show(); });
     $('#mBody').querySelectorAll('[data-d]').forEach(b => b.onclick = () => { asc += +b.dataset.d; show(); });
   };
@@ -3744,9 +3751,9 @@ function runEnd(won){
   const old = save.best.run||0; save.best.run = Math.max(old, deep); if (won){ save.best.clear = (save.best.clear||0) + 1; if (!r.saved) bump('nosave'); if (r.asc >= 8) bump('c8'); if (G.lives === 1) bump('one'); }
   let up = ''; if (won && r.asc >= (save.asc||0) && (save.asc||0) < 8){ save.asc = r.asc + 1; up = `<div class="unlock">🎉 解锁危机 ${save.asc}：${CRISIS[save.asc]}</div>`; }
   save.run = null; persist(); G.got = Object.assign({}, r.got);
-  endShow(ek, won ? '胜利' : '远征结束', `<div class="big" style="font-size:24px">${won ? ENDS[ek].icon + ' ' + ENDS[ek].name + (r.nwE ? '<div class="dim">新结局！科研点 +5</div>' : '') + `<div class="dim">结局 ${endN0()}/${EK.length}</div>` + a4 : `倒在第 ${r.act+1} 幕第 ${Math.max(1, r.row+1)} 层`}</div>${won ? '' : `<div class="tale fell">${pickOf(FELL)}</div>`}<div class="dim">危机 ${r.asc} · 消灭 ${r.kills + (fg && !won ? G.killed : 0)} 只 · 战斗 ${Math.floor(r.t/60)} 分 ${Math.floor(r.t%60)} 秒</div>` + relicBar() +
+  endShow(ek, won ? '胜利' : '远征结束', `<div class="big" style="font-size:24px">${won ? ENDS[ek].icon + ' ' + ENDS[ek].name + (r.nwE ? '<div class="dim">新结局！科研点 +5</div>' : '') + `<div class="dim">结局 ${endN0()}/${EK.length}</div>` + a4 : `倒在第 ${r.act+1} 幕第 ${Math.max(1, r.row+1)} 层`}</div>${won ? '' : `<div class="tale fell">${pickOf(FELL)}</div>`}<div class="dim">危机 ${r.asc} · 消灭 ${r.kills + (fg && !won ? G.killed : 0)} 只 · 战斗 ${Math.floor(r.t/60)} 分 ${Math.floor(r.t%60)} 秒</div>` + (r.seed ? `<div class="sdb">种子 <button data-seed="${r.seed}" title="点击复制">${r.seed}</button></div>` : '') + relicBar() +
     `<div style="font-size:17px">${CARDS.filter(c => r.cards[c.id]).map(c => c.icon + (r.cards[c.id] > 1 ? '×' + r.cards[c.id] : '')).join(' ')}</div>` + up + gotHtml(),
-    [{t:'重新挑战', f: openSquad}, {t:'回主页', cls:'sec', f: openCover}]);
+    [{t:'重新挑战', f: () => openSquad()}].concat(r.seed ? [{t:'再玩这张图', cls:'sec', f: () => openSquad(r.seed)}] : [], [{t:'回主页', cls:'sec', f: openCover}]));
   G.run = null; G.got = {cry:0, part:0, med:0}; drawPots(); updateTop();
 }
 
@@ -4036,7 +4043,7 @@ function stepEvent(s){
   const r = G.run, e = EVENTS.find(x => x.id === s.id); (r.seenEv = r.seenEv||[]).includes(e.id) || r.seenEv.push(e.id); save.evs[e.id] = 1;
   if (s.res) return showModal(e.name, `<div class="evi">${e.icon}</div><div class="tale">${s.res.replace(/\n/g, '<br>')}</div>${hText(s.h)}`, [{t:'继续', f: stepDone}], true);
   showModal(e.name, runHead() + `<div class="evi">${e.icon}</div><div class="tale" style="margin-bottom:12px">${typeof e.text === 'function' ? e.text(r) : e.text}</div>` + e.opts.map((o,i) => `<button class="card" data-i="${i}" ${o.ok && !o.ok(r) ? 'disabled' : ''}><span class="cx"><b>${o.t}</b><i>${o.d}${HEARTS[e.id + i] ? '　' + hText(HEARTS[e.id + i]) : ''}</i></span></button>`).join(''), [], true);
-  $('#mBody').querySelectorAll('.card').forEach(b => b.onclick = () => { const i = +b.dataset.i; s.h = HEARTS[e.id + i] || 0; (r.log = r.log || []).push(e.id + i); r.nev = (r.nev||0) + 1; s.res = e.opts[i].f(r); addHeart(r, s.h); runNext(); });
+  $('#mBody').querySelectorAll('.card').forEach(b => b.onclick = () => { const i = +b.dataset.i; s.h = HEARTS[e.id + i] || 0; (r.log = r.log || []).push(e.id + i); r.nev = (r.nev||0) + 1; s.res = SD('opt', () => e.opts[i].f(r), 1); addHeart(r, s.h); runNext(); });
 }
 /* ---- 远征里的下半屏 ---- */
 /* =================== 封面 =================== */
@@ -4169,7 +4176,7 @@ function runNext(){
 }
 function newRun(sq, asc){
   const max = LIVES + Math.floor(tr('life')/2) + 2*hasT('c1') - (asc >= 4 ? 3 : 0), env = shuf([0,1,2,3]).slice(0,1).concat(shuf([4,5,6,7]).slice(0,1), shuf([8,9,10,11]).slice(0,1)).map(x => x*10);
-  save.run = null; const map = genMap(); save.run = {v:3, keys:{}, sk: SQSK[sq.id].slice(), asc, act:0, row:-1, col:0, line:{}, heart:0, end:null, map, envs: env, units: Object.assign({}, sq.units), relics:[sq.relic], rl:{}, crew:[], pair:{}, dead:[], due:[], step: map.length - (asc >= 7 ? 1 : 0), tide:0, cards:{}, wall:6, max, lives:max, shell: 40 + (hidN() > 3 ? 30 : 0), kills:0, nodes:0, curse:0, fight:null, form:null, todo:[], pots:['fire'], statue:null, saved:0, got:{cry:0,part:0,med:0}, t:0};
+  save.run = null; const map = genMap(); save.run = {v:3, seed: sdTmp.seed, sdn: sdTmp.sdn, bk: Math.random(), hidO: hidOrd(sdTmp.seed), mk: mapK, keys:{}, sk: SQSK[sq.id].slice(), asc, act:0, row:-1, col:0, line:{}, heart:0, end:null, map, envs: env, units: Object.assign({}, sq.units), relics:[sq.relic], rl:{}, crew:[], pair:{}, dead:[], due:[], step: map.length - (asc >= 7 ? 1 : 0), tide:0, cards:{}, wall:6, max, lives:max, shell: 40 + (hidN() > 3 ? 30 : 0), kills:0, nodes:0, curse:0, fight:null, form:null, todo:[], pots:['fire'], statue:null, saved:0, got:{cry:0,part:0,med:0}, t:0};
   seedTales(save.run); save.rel[sq.relic] = 1; G.run = save.run; syncCrew(save.run); for (let i=0; i<Math.floor(tr('start')/2); i++) save.run.todo.push({k:'card', list:null, title:'战前准备'}); enterRun();
 }
 function applyRun(){
@@ -4275,7 +4282,7 @@ function stepScene(s){
 }
 function sceneShow(e, s, c, r){
   showModal(e.name, runHead() + `<div class="evi">${e.icon}</div>${(s.past||[]).map(p => `<div class="said">${fillN(r, s, p)}</div>`).join('')}<div class="tale scn">${fillN(r, s, c.t)}</div>` + c.o.map((o,i) => `<button class="card say" data-i="${i}" ${o[4] && !o[4](r) ? 'disabled' : ''}><span class="cx"><b>${fillN(r, s, o[0])}</b>${o[1] ? `<i>${fillN(r, s, o[1])}</i>` : ''}</span>${o[2] ? '<em class="go">›</em>' : ''}</button>`).join(''), [], true);
-  $('#mBody').querySelectorAll('.card').forEach(b => b.onclick = () => { const i = +b.dataset.i, o = c.o[i]; (r.log = r.log || []).push(s.id + '.' + s.at + i); const x = o[3] ? o[3](r, s) : ''; if (o[5]) addHeart(r, o[5]); s.h = (s.h||0) + (o[5]||0); if (o[2]){ (s.past = s.past || []).push(o[0]); s.at = o[2]; } else s.res = x || '你们继续赶路。'; runNext(); });
+  $('#mBody').querySelectorAll('.card').forEach(b => b.onclick = () => { const i = +b.dataset.i, o = c.o[i]; (r.log = r.log || []).push(s.id + '.' + s.at + i); const x = o[3] ? SD('opt', () => o[3](r, s), 1) : ''; if (o[5]) addHeart(r, o[5]); s.h = (s.h||0) + (o[5]||0); if (o[2]){ (s.past = s.past || []).push(o[0]); s.at = o[2]; } else s.res = x || '你们继续赶路。'; runNext(); });
 }
 /* ---- 过幕、结局、侧栏 ---- */
 const deadLines = r => (r.dead||[]).slice(0, 2).map(d => d.how === 'gate' ? `${d.n}为了守住城门牺牲了。后来新装的门上，刻着他的名字。` : d.how === 'store' ? '' : `${d.n}没能走到最后，你一直带着他的水壶。`).filter(Boolean);
@@ -4332,27 +4339,35 @@ function gotKey(k){ const r = G.run; r.keys = r.keys || {}; r.keys[k] = 1; const
 /* ---- 地图：三幕越来越长，步数刚好够走最短路线 ---- */
 const RNS = [9, 11, 13], MCOL = 5, STEP0 = 9;
 Object.assign(NODE, {smith:{icon:'🔨', name:'铁匠铺', tip:'锻造遗物'}, save:{icon:'🆘', name:'救援', tip:'胜利后可招募一名士兵'}, fog:{icon:'🌫️', name:'未知', tip:'进入后才知道内容'}, risk:{icon:'☠️', name:'高危战', tip:'难度很高，奖励遗物、传奇卡和大量弹壳'}, tide:{icon:'🌊', name:'尸潮', tip:'步数耗尽后触发的高难度战斗'}});
+/* ---- 地图：每幕随机一种地形和一种侧重 ---- */
+const MAPK = {std:{}, split:{n:'分岔路', d:'左右两条路，中段只有一处可以换边'}, neck:{n:'隘口', d:'所有路线都会经过中段的同一个宝箱'}, wide:{n:'路网', d:'岔路更多，更容易横向移动'}, slim:{n:'窄路', d:'可选路线较少'}};
+const MIXK = {std:{w:[.33,.2,.16,.08,.07,.08]}, ask:{n:'未知区域', d:'问号更多', w:[.23,.34,.13,.07,.06,.08]}, war:{n:'重灾区', d:'精英更多', w:[.28,.17,.26,.07,.08,.07]}, shop:{n:'商路', d:'商店和铁匠铺更多', w:[.29,.18,.15,.16,.12,.05]}, sos:{n:'求救信号', d:'救援更多', w:[.27,.18,.14,.07,.07,.2]}};
+let mapK = ['std','std'];
 function genMap(){
-  const r0 = save.run, act = r0 ? Math.min(2, r0.act) : 0, RW = RNS[act], CH = Math.floor(RW/2), rows = Array.from({length: RW}, () => []), at = (r, c) => { let n = rows[r].find(x => x.c === c); if (!n){ n = {c, t:'fight', to:[]}; rows[r].push(n); } return n; }, st = shuf([0,1,2,3,4]);
-  for (let p=0; p<6; p++){ let c = st[p % 4]; for (let r=0; r<RW-2; r++){ const n = at(r, c); let nc = clamp(c + Math.floor(rand(-1, 2)), 0, MCOL-1); if (nc !== c){ const o = rows[r].find(x => x.c === nc); if (o && o.to.includes(c)) nc = c; } if (!n.to.includes(nc)) n.to.push(nc); at(r+1, nc); c = nc; } }
+  const r0 = save.run, act = r0 ? Math.min(2, r0.act) : 0, RW = RNS[act], CH = Math.floor(RW/2), rows = Array.from({length: RW}, () => []), at = (r, c) => { let n = rows[r].find(x => x.c === c); if (!n){ n = {c, t:'fight', to:[]}; rows[r].push(n); } return n; };
+  const K = pickOf(['std','split','neck','wide','slim']), M = pickOf(['std','ask','war','shop','sos']); mapK = [K, M]; if (r0) r0.mk = mapK;
+  const st = K === 'split' ? [0,3,1,4] : K === 'slim' ? shuf([1,2,3,2]) : shuf([0,1,2,3,4]), wd = r => K === 'neck' ? Math.abs(r - CH) : 9;
+  for (let p=0; p<(K === 'wide' ? 8 : K === 'slim' ? 4 : 6); p++){ let c = st[p % (K === 'wide' ? 5 : 4)]; const lo = K === 'slim' ? 1 : K === 'split' && c > 2 ? 3 : 0, hi = K === 'slim' ? 3 : K === 'split' && c < 2 ? 1 : MCOL-1;
+    for (let r=0; r<RW-2; r++){ const n = at(r, c), w = wd(r+1), fit = x => clamp(clamp(x, lo, hi), 2 - w, 2 + w); let nc = fit(c + Math.floor(rand(-1, 2))); if (nc !== c && fit(c) === c){ const o = rows[r].find(x => x.c === nc); if (o && o.to.includes(c)) nc = c; } if (!n.to.includes(nc)) n.to.push(nc); at(r+1, nc); c = nc; } }
   for (const n of rows[RW-2]) n.to = [2]; rows[RW-1] = [{c: 2, t:'boss', to:[]}];
-  const roll = r => { const q = Math.random(); return q < .33 ? 'fight' : q < .53 ? 'event' : q < .69 ? (r >= 2 ? 'elite' : 'fight') : q < .77 ? 'shop' : q < .84 ? (r >= 2 ? 'smith' : 'event') : q < .92 ? 'save' : 'fog'; };
+  const W = MIXK[M].w, roll = r => { let q = Math.random(), i = 0; while (i < 6 && (q -= W[i]) >= 0) i++; const t = ['fight','event','elite','shop','smith','save','fog'][i]; return r < 2 && t === 'elite' ? 'fight' : r < 2 && t === 'smith' ? 'event' : t; };
   rows.forEach((row, r) => { row.sort((x,y) => x.c - y.c); if (r === RW-1) return; for (const n of row){ if (r === 0) n.t = 'fight'; else if (r === CH) n.t = 'chest'; else if (r === RW-2) n.t = 'camp'; else { const par = rows[r-1].filter(x => x.to.includes(n.c)).map(x => x.t); let t, k = 0; do t = roll(r); while (t !== 'fight' && par.includes(t) && k++ < 8); n.t = t; } } });
   const put1 = (t, a, b) => { if (rows.some(w => w.some(n => n.t === t))) return; const l = rows.slice(a, b).flat().filter(n => n.t === 'fight' || n.t === 'fog'); if (l.length) pickOf(l).t = t; }; put1('shop', 2, RW-2); put1('smith', 2, RW-2); put1('save', 1, RW-3); { const l = rows.slice(CH+1, RW-2).flat().filter(n => n.t === 'fight'); if (l.length) pickOf(l).t = 'camp'; }
   // 横路：同一层挨着的两格能走过去；暗道：一口气跳过一层，费两步
-  for (let r=1; r<RW-2; r++) for (let i=1; i<rows[r].length; i++){ const x = rows[r][i-1], y = rows[r][i]; if (y.c - x.c === 1 && Math.random() < .6){ (x.sd = x.sd || []).push(y.c); (y.sd = y.sd || []).push(x.c); } }
+  for (let r=1; r<RW-2; r++) for (let i=1; i<rows[r].length; i++){ const x = rows[r][i-1], y = rows[r][i]; if (y.c - x.c === 1 && Math.random() < (K === 'wide' ? .9 : .6)){ (x.sd = x.sd || []).push(y.c); (y.sd = y.sd || []).push(x.c); } }
+  if (K === 'split'){ const a = rows[CH].filter(n => n.c < 2).pop(), b = rows[CH].find(n => n.c > 2); (a.sd = a.sd || []).push(b.c); (b.sd = b.sd || []).push(a.c); }
   for (let k=0, g=0; k<2 && g<30; g++){ const r = k ? CH + Math.floor(rand(0, RW-3-CH)) : 1 + Math.floor(rand(0, CH-2)), n = pickOf(rows[r]), l = (rows[r+2]||[]).filter(q => r + 2 < RW-1 && Math.abs(q.c - n.c) <= 1 && !n.tn); if (l.length){ n.tn = pickOf(l).c + 1; k++; } }
   // 高危战：一定留得出别的路；带钥匙的精英：每幕一个，直到拿到铁钥匙
   const mid = []; rows.forEach((w, i) => { if (i > 1 && i < RW-2 && i !== CH) for (const n of w) mid.push([i, n]); });
   const free = shuf(mid.filter(q => ['fight','event','fog'].includes(q[1].t))), alt = q => rows[q[0]-1].filter(x => x.to.includes(q[1].c)).every(x => x.to.length > 1);
   for (let k=0; k<(act ? 2 : 1); k++){ const q = free.find(q => q[1].t !== 'risk' && q[0] > 2 && alt(q)) || free.find(q => q[1].t !== 'risk' && q[0] > 2); if (q) q[1].t = 'risk'; }
-  if (!(r0 && r0.keys && r0.keys.iron)){ const e = shuf(mid.filter(q => q[1].t === 'elite')), q = e.find(alt) || e[0] || free.find(q => q[1].t !== 'risk'); if (q){ q[1].t = 'elite'; q[1].key = 1; } }
+  { const e = shuf(mid.filter(q => q[1].t === 'elite')), q = e.find(alt) || e[0] || free.find(q => q[1].t !== 'risk'); if (q){ q[1].t = 'elite'; if (!(r0 && r0.keys && r0.keys.iron)) q[1].key = 1; } }
   for (const w of rows) for (const n of w){ if (n.t === 'elite' || n.t === 'risk') n.a = pickOf(Object.keys(AFFIX)); if (n.t === 'fog') n.h = pickOf(['chest','smith','save','shop','event','event','event']); if (n.t === 'fight' && act > 0 && w !== rows[0] && Math.random() < .2 + .12*act) n.a = pickOf(['fast','thick','brood','dark']); }
   return rows;
 }
 function seedTales(r){
   r.line = r.line || {}; const a = r.act, m = r.map; if (a > 2) return; const N = m.length, lo = Math.max(1, r.row + 2), rs = []; for (let i=lo; i<N-2; i++) if (m[i][0].t !== 'chest') rs.push(i);
-  let want = a === 0 ? shuf(['clock','radio','kid']) : Object.keys(r.line).filter(k => r.line[k] === a); if (a === 0 && endN0() >= 3) want.unshift('brick'); if (a === 2 && (r.heart||0) <= -3) want.unshift('mirror');
+  let want = a === 0 ? shuf(['clock','radio','kid']) : Object.keys(r.line).filter(k => r.line[k] === a); if (a === 0 && endN0() >= 3) want.push('brick'); if (a === 2 && (r.heart||0) <= -3) want.push('mirror');
   const free = () => rs.flatMap(i => m[i].map(n => [i, n])).filter(q => q[1].t !== 'tale' && q[1].t !== 'risk' && !q[1].key && !q[1].v), used = {};
   for (const l of want) for (let k=0; k<2; k++){ const f = free().filter(q => !(used[l]||[]).includes(q[0])), f2 = f.filter(q => q[1].t === 'fight' || q[1].t === 'fog' || q[1].t === 'event'), f3 = k ? f2.filter(q => q[0] > N/2 !== used[l][0] > N/2) : f2, q = pickOf(f3.length ? f3 : f2.length ? f2 : f); if (!q) continue; Object.assign(q[1], {t:'tale', l, a: undefined}); (used[l] = used[l] || []).push(q[0]); }
   for (let k = N - 7 - m.flat().filter(n => n.t === 'event').length; k > 0; k--){ const f = free().filter(q => q[1].t === 'fight'), q = pickOf(f); if (!q) break; q[1].t = 'event'; delete q[1].a; }
@@ -4369,7 +4384,7 @@ function runMap(view){
     const here = i === r.row && n.c === r.col, k = view ? 0 : reach(r, i, n), wet = k && (r.step||0) < k, tide = wet && n.t !== 'boss', hq = isQ(n), clue = hq && !tide && isClue(r, n), d = tide ? NODE.tide : hq ? NODE.event : n.rv ? {icon: n.rv.i, name: n.rv.n} : n.t === 'tale' ? LINES[n.l] : NODE[n.t], w = tide ? '尸潮' : clue ? '线索' : n.t === 'boss' ? (wet ? '强化 · ' : '') + bossName(r) : n.key ? '精英 · 钥匙' : n.t === 'risk' ? '高危战' : n.a ? AFFIX[n.a].name : d.name;
     nodes += `<button class="nd ${hq ? 'event' : n.t}${clue ? ' clue' : ''}${n.key ? ' key' : ''}${here ? ' here' : ''}${k ? ' can' : ''}${wet ? ' hard' : ''}${(i <= r.row || n.v) && !here && !k ? ' past' : ''}" style="left:${x}%;top:${y}px" data-r="${i}" data-c="${n.c}" ${k ? '' : 'disabled'} aria-label="${w}" title="${tide ? NODE.tide.tip + '，原来的内容不会触发' : n.key ? '胜利后获得铁钥匙。僵尸血量额外提高' : n.a && AFFIX[n.a] && n.t !== 'boss' ? AFFIX[n.a].desc : clue ? `继续“${LINES[n.l].name}”的剧情` : hq ? NODE.event.tip : NODE[n.t] ? NODE[n.t].tip : ''}">${d.icon}<i>${w}</i>${n.key ? '<u class="k">🗝️</u>' : clue && k < 2 ? `<u class="k">${LINES[n.l].icon}</u>` : k > 1 ? '<u>2 步</u>' : ''}</button>`; }));
   const left = RW - 1 - r.row, st = r.step||0, warn = view ? '战斗中，仅可查看' : st < left ? `距离首领 ${left} 步，剩余步数 ${st}。步数耗尽后，每个节点都会变成尸潮` : `距离首领 ${left} 步，剩余步数 ${st}${st > left ? `，可以多走 ${st - left} 步` : '，刚好够直接走到首领'}`;
-  showModal(`第 ${r.act+1} 幕 · ${r.act === 3 ? '墙底下' : chapOf(r.envs[r.act]).name}`, runHead() + relicBar() + setBar() + `<div class="rmap" style="height:${RW*H + 6}px"><svg viewBox="0 0 100 ${RW*H + 6}" preserveAspectRatio="none">${lines}</svg>${nodes}</div><div class="dim mapd">${warn}</div>`,
+  showModal(`第 ${r.act+1} 幕 · ${r.act === 3 ? '墙底下' : chapOf(r.envs[r.act]).name}`, runHead() + relicBar() + setBar() + `<div class="rmap" style="height:${RW*H + 6}px"><svg viewBox="0 0 100 ${RW*H + 6}" preserveAspectRatio="none">${lines}</svg>${nodes}</div><div class="dim mapd">${warn}</div>${seedBar(r)}`,
     view ? [{t:'继续战斗', f: closeOverlay}] : [{t:'小队', cls:'sec', f: openCrew}, {t:'布阵', cls:'sec', f: openForm}, {t:'暂离', cls:'sec', f: openCover}, {t:'放弃', cls:'warn', f: () => showModal('放弃远征', '确定要放弃这次远征吗？已获得的材料会保留。', [{t:'取消', cls:'sec', f: runNext}, {t:'放弃', cls:'warn', f: () => { overlayOpen = false; runEnd(false); }}], true)}], true);
   const b = $('#mBody'); b.scrollTop = Math.max(0, Y(Math.max(0, r.row + 1)) + b.querySelector('.rmap').offsetTop - b.clientHeight*.6);
   b.querySelectorAll('.nd.can').forEach(e => e.onclick = () => runGo(+e.dataset.r, +e.dataset.c));
@@ -4597,7 +4612,7 @@ const HID = {
 const hidN = () => Object.keys(HID).filter(k => (save.hid||{})[k]).length;
 function hidPick(r){
   if (r.act > 2 || r.hidA === r.act || r.row < 1) return null; const seen = r.hids || [], l = Object.keys(HID).filter(k => !seen.includes(k)), q = seen.length ? .12 : [.12, .25, .5][r.act];
-  if (!l.length || Math.random() > q) return null; const nw = l.filter(k => !(save.hid||{})[k]); return pickOf(nw.length ? nw : l);
+  if (!l.length || Math.random() > q) return null; return (r.hidO || l).find(k => l.includes(k));
 }
 // 走进问号格子：先看有没有隐藏关，再看会不会被伏击，都没有才是普通奇遇。返回 true 表示已经安排好了
 function goQ(r, n){
@@ -4621,7 +4636,7 @@ function stepHid(s){
       ['回到电梯里','离开','end', k ? '电梯门关上了。再打开的时候，外面是一楼，按钮只到 12。' : '你按了关门键，按了很多次。']]; }
   showModal(H.name, runHead() + head + `<div class="tale scn">${br(t)}</div>` + o.map((q, i) => `<button class="card say" data-i="${i}"><span class="cx"><b>${q[0]}</b><i>${q[1]}</i></span></button>`).join(''), [], true);
   $('#mBody').querySelectorAll('.card').forEach(b => b.onclick = () => {
-    const q = o[+b.dataset.i], f = Object.assign({t:'hid', a: null, hid: s.id, nm: H.name}, H.fight), x = q[4] ? q[4](r, f) : ''; let to = q[2]; if (typeof to === 'function') to = to();
+    const q = o[+b.dataset.i], f = Object.assign({t:'hid', a: null, hid: s.id, nm: H.name}, H.fight), x = q[4] ? SD('opt', () => q[4](r, f), 1) : ''; let to = q[2]; if (typeof to === 'function') to = SD('opt', to, 1);
     if (to === 'end'){ s.res = q[3] || x; return runNext(); }
     if (to === 'fight'){ r.todo.shift(); r.fight = f; return runNext(); }
     s.p = to; runNext(); });
@@ -4716,6 +4731,36 @@ EVENTS.push(
 );
 const robFee = r => Math.max(15, Math.min(60, Math.round(r.shell*.3/5)*5));
 
+/* =================== 种子：同一个种子生成同样的地图、事件和奖励 =================== */
+// 每件事（地图、商店、掉落……）各用一条随机序列，由 种子 + 位置 + 名称 决定，互不影响。战斗过程和画面仍是真随机
+const rnd0 = Math.random; let sdTmp = null, sdIn = false;
+const sdHash = s => { let h = 1779033703 ^ s.length; for (let i=0; i<s.length; i++){ h = Math.imul(h ^ s.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; } h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); return (h ^ h >>> 16) >>> 0; };
+const sdGen = a => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0)/4294967296; };
+const sdCode = f => String(Math.floor(1e7 + f()*9e7));   // 8 位数字
+const sdNorm = s => typeof s === 'string' ? s.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 65248)).replace(/[^0-9]/g, '').slice(0, 10) : '';
+const sdDay = () => { const d = new Date(); return sdCode(sdGen(sdHash('day' + d.getFullYear() + '.' + (d.getMonth()+1) + '.' + d.getDate()))); };
+function SD(name, fn, top){
+  const r = save.run && G.run === save.run ? save.run : sdTmp; if (!r || !r.seed || !top && !sdIn && G.state === 'play') return fn();
+  let g = null; const prev = Math.random, pin = sdIn, one = name === 'map' || name === 'tales'; sdIn = true;
+  Math.random = () => { if (!g){ const k = one ? name : (r.act||0) + '.' + (r.row === undefined ? -1 : r.row) + '.' + (r.col||0) + '.' + name, c = r.sdn = r.sdn || {}, n = one ? r.act||0 : c[k]||0; if (!one) c[k] = n + 1; g = sdGen(sdHash(r.seed + '|' + k + '|' + n)); for (let i=0; i<3; i++) g(); } return g(); };
+  try { return fn(); } finally { Math.random = prev; sdIn = pin; }
+}
+const sdRaw = f => function(...a){ const p = Math.random; Math.random = rnd0; try { return f.apply(this, a); } finally { Math.random = p; } };
+// 隐藏关的先后顺序也由种子决定；随机出来的种子会尽量把没见过的隐藏关排在前面
+const hidOrd = sd => { const g = sdGen(sdHash(sd + '|hid')), a = Object.keys(HID); for (let i=a.length-1; i>0; i--){ const j = Math.floor(g()*(i+1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function newSeed(){ const no = Object.keys(HID).filter(k => !(save.hid||{})[k]), n = Math.min(2, no.length); let s = ''; for (let i=0; i<200; i++){ s = sdCode(rnd0); if (hidOrd(s).slice(0, n).every(k => no.includes(k))) break; } return s; }
+function copyTxt(t, el){ const old = el.textContent, ok = () => { el.textContent = '已复制'; setTimeout(() => { if (el.isConnected) el.textContent = old; }, 1200); }, e = document.createElement('textarea'); e.value = t; e.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(e); e.select(); let c = false; try { c = document.execCommand('copy'); } catch(_){} e.remove(); if (c) ok(); else if (navigator.clipboard) navigator.clipboard.writeText(t).then(ok, () => {}); }
+const seedBar = r => { const L = r.act < 3 && r.mk ? [MAPK[r.mk[0]], MIXK[r.mk[1]]].filter(q => q && q.n) : []; return `${L.length ? `<div class="mk">${L.map(q => `<span><b>${q.n}</b>${q.d}</span>`).join('')}</div>` : ''}${r.seed ? `<div class="sdb">种子 <button data-seed="${r.seed}" title="点击复制">${r.seed}</button></div>` : ''}`; };
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-seed]'); if (b) copyTxt(b.dataset.seed, b); });
+const seedRow = v => `<div class="seedr"><b>种子</b><input id="sdI" type="text" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="留空则随机生成" value="${v}" aria-label="地图种子"><button id="sdD">今日种子</button><i>相同的种子会生成相同的地图、事件和奖励。可以把种子发给朋友，挑战同一张图</i></div>`;
+function seedBind(set){ const i = $('#sdI'); if (!i) return; i.onkeydown = e => e.stopPropagation(); i.oninput = () => { const v = sdNorm(i.value); if (i.value !== v) i.value = v; set(v); }; $('#sdD').onclick = () => { i.value = sdDay(); set(i.value); }; }
+{ const wrap = (n, f, top) => function(...a){ return SD(n, () => f.apply(this, a), top); };
+  runNext = wrap('next', runNext, 1); runGo = wrap('go', runGo, 1); runWon = wrap('won', runWon, 1); runFight = wrap('fight', runFight, 1);
+  rollRelics = wrap('relic', rollRelics); rollReward = wrap('card', rollReward); rollShop = wrap('shop', rollShop); rollUnit = wrap('unit', rollUnit); addPot = wrap('pot', addPot); newMate = wrap('mate', newMate); crewWon = wrap('crew', crewWon);
+  genMap = wrap('map', genMap); seedTales = wrap('tales', seedTales); deepMap = wrap('deep', deepMap); goQ = wrap('q', goQ);
+  sfx = sdRaw(sfx); resetBattle = sdRaw(resetBattle); rebuildSoldiers = sdRaw(rebuildSoldiers); showModal = sdRaw(showModal);
+  const n0 = newRun; newRun = function(sq, asc, seed){ sdTmp = {seed: sdNorm(seed) || newSeed(), act: 0, row: -1, col: 0, sdn: {}}; G.run = null; try { SD('new', () => n0(sq, asc), 1); } finally { sdTmp = null; } }; }
+
 function runPanel(){
   const r = G.run; if (!r) return; syncCrew(r); const act = BONDS.filter(b => bondLv(b));
   setHtml($('#runBox'), `<div class="rsec"><b>小队</b><span>${squadN()}/${runSlots()} 个站位</span><button class="duty form" id="rForm">布阵</button></div>${act.length ? `<div class="bonds sm">${act.map(b => `<span class="on l${bondLv(b)}">${b.i} ${b.n}<i>${b.d[bondLv(b)-1]}</i></span>`).join('')}</div>` : ''}<div class="crew sm">${r.crew.slice().sort((a,b) => b.xp - a.xp).map(m => mateCard(r, m)).join('')}</div>` +
@@ -4789,6 +4834,7 @@ function openHow(){
     ['💂','培养士兵','士兵会自动攻击，你负责升级、招募和调整站位。每完成一波可以选择一张强化卡。'],
     ['🛰️','科技树','在主页点击“科技”。通关、获得星星、挑战无尽和解锁结局都会获得科研点，科技可以随时重置。'],
      ['📖','远征结局','远征共有八个结局。地图上的绿色节点是剧情线索，每幕可以推进一步。你的选择会影响人心，人心会影响商店价格和结局。'],
+    ['🌱','地图种子','每次远征的地图都是随机生成的，每幕会随机一种地形和一种侧重。出发前可以输入数字种子，相同的种子会生成相同的地图、事件和奖励。小队、难度、解锁进度和你的选择不同，内容会有差别。战斗过程不受种子影响。'],
     ['👣','远征步数','每次移动消耗 1 步，每幕的步数刚好够沿最短路线走到首领。精英战 +2 步，救援战 +1 步，营地和商店可以补充干粮。有多余步数时，可以在同一层横向移动，每次弹壳 +20、防线 +2。步数为 0 时，下一个节点会变成尸潮，胜利后恢复 2 步。'],
     ['❓','问号格子','奇遇、剧情、商店、宝箱、伏击和盗贼都可能藏在问号里，进入后才知道内容。带小图标的问号可以继续已经开始的剧情。极少数问号里藏着隐藏关，共 4 个，每个都有单独的剧情和规则。'],
     ['🥷','盗贼','盗贼会跑到墙边偷弹壳，偷够后逃跑，逃走前击倒就能全部追回。每场最多被偷走 60% 的弹壳。没有弹壳时，他们会破坏防线。遇到拦路的人，也可以交钱或者谈判。'],
