@@ -619,8 +619,7 @@ button.mate:hover{transform:translateY(-2px);border-color:var(--lamp)}
 #cover #cvBtns .md{border-radius:9px;border-left:4px solid var(--mc,#7cc552);box-shadow:inset 0 0 0 1px rgba(255,255,255,.13),0 4px 14px rgba(0,0,0,.45)!important;background:linear-gradient(110deg,color-mix(in srgb,var(--mc,#7cc552) 38%,#12141d),rgba(14,16,24,.93))!important}
 #cover #cvRun{--mc:#7cc552}
 #cover #cvEndless{--mc:#a98ae0}
-#cover #cvEsc{--mc:#ffb04a}
-#cover #cvRush{--mc:#e5605a}
+#cover #cvRush{--mc:#e5605a;grid-column:1/3}
 .mx b{font-family:var(--serif);letter-spacing:1px}
 #cover #cvStart{border-radius:9px!important;font-family:var(--serif)!important}
 .wide #cover .md{min-height:78px!important}
@@ -818,7 +817,7 @@ button.mate:hover{transform:translateY(-2px);border-color:var(--lamp)}
 #labInfo p{margin:4px 0;font-size:13px;line-height:1.5;color:#b9c8d2}
 #labInfo i{font-style:normal;font-size:12px;color:#8fe0f0}
 #lab #panel{position:absolute;left:0;right:0;bottom:0;top:36%;z-index:2;max-height:none!important;overflow-y:auto;padding:0 8px 14px!important;background:rgba(17,24,32,.95)!important;border:none!important;border-top:1px solid #4a7482!important}
-#labTabs{position:sticky;top:0;z-index:4;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:9px 0 8px;background:#121a22}
+#labTabs{position:sticky;top:0;z-index:4;display:grid;grid-template-columns:repeat(6,1fr);gap:5px;padding:9px 0 8px;background:#121a22}
 #labTabs button{height:38px;border:none;border-bottom:3px solid #2c3a46;background:#1b2631;color:#a9bac6;font:800 15px inherit;font-family:inherit;cursor:pointer}
 #labTabs button.on{color:#fff;background:#24414d;border-color:#6fe1f5}
 .row.sel{border-color:#6fe1f5!important}
@@ -888,6 +887,26 @@ body:not(.wide) #labHead b{font-size:16px}body:not(.wide) .smps span{font-size:1
 .zr{grid-column:1/-1}
 .mk.rb{display:flex;flex-direction:column;gap:3px;text-align:left}
 .elp button{border-bottom-width:3px}
+/* 研发中心：强化、人员 */
+#lab.home{z-index:31}#gate.home{z-index:36}
+#tabF .ftabs{position:static;background:none;padding:0;margin-bottom:0}
+#tabF .fg,#tabF .ftabs button{background:#1b2631;border-radius:0}
+#tabF .ftabs button.on{background:#24414d;border-color:#6fe1f5}
+#tabF .fi{background:#121a22;border-radius:0}
+.opb.tt{border-color:rgba(255,204,90,.5)}
+body:not(.wide) #labTabs button{font-size:13px;padding:0}
+.ppc{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:9px;padding:9px 10px;margin-bottom:6px;background:#1b2631;border-left:3px solid var(--c,#3f5a68);text-align:left}
+.ppc b{font-size:15px;color:#fff}.ppc small{margin-left:7px;color:#8fa2b0;font-size:12px}
+.ppc p{margin:3px 0 0;font-size:12px;line-height:1.45;color:#b9c8d2}.ppc p em{font-style:normal;color:#8fe0f0}
+.ppb{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:176px}
+.ppb .buy{width:84px;height:38px;font-size:13px}.ppb .buy small{display:flex;gap:3px;align-items:center;margin:0;color:inherit;font-size:10px}
+.ppb .lnk{border:1px solid #3f5a68;background:none;color:#a9bac6;height:26px;padding:0 9px;font:600 12px inherit;font-family:inherit;border-radius:6px;cursor:pointer}
+.ppu{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}
+.ppu button{padding:7px 2px;border:1px solid #434b5c;border-radius:8px;background:#2b313c;color:#dfe6ee;font:600 12px inherit;font-family:inherit;cursor:pointer}
+.ppu button.on{border-color:#ffd65a}.ppu i{display:block;font-style:normal;color:#8ff0a4;font-size:11px}
+.tdet b small{margin-left:8px;color:#8fe0ff;font-size:12px}
+.tn.rp{border-radius:50%;border-style:dashed}.tn.rp.on{border-style:solid}
+.tn u{position:absolute;right:-7px;bottom:-7px;min-width:17px;height:17px;border-radius:9px;background:#0f1520;color:#ffe08a;font:700 11px/17px inherit;text-decoration:none;text-align:center;padding:0 3px}
 </style>
 </head>
 <body>
@@ -911,13 +930,13 @@ body:not(.wide) #labHead b{font-size:16px}body:not(.wide) .smps span{font-size:1
   <div id="forts"></div>
   <div id="lab" aria-hidden="true"><canvas id="labCv"></canvas>
   <div id="labHead"><button id="labBack">‹ 返回城墙</button><b>研发中心</b></div><div id="labInfo"></div>
-  <div id="panel"><div id="labTabs"><button data-t="u">兵种</button><button data-t="e">专精</button><button data-t="g">守夜炮</button><button data-t="r">科研</button></div><div id="tabU">
+  <div id="panel"><div id="labTabs"><button data-t="u">兵种</button><button data-t="e">专精</button><button data-t="f">强化</button><button data-t="g">守夜炮</button><button data-t="r">科研</button><button data-t="p">人员</button></div><div id="tabU">
     <div id="defHead">
       <span class="ttl">防守</span><span class="dps">每秒伤害 <b id="dpsTxt">0</b></span>
       <span class="sp"></span>
       <button class="mini" id="buyMode">购买<br>×1</button>
     </div>
-    <div id="endBox"></div><div id="rows"></div><div id="runBox"></div></div><div id="tabE"></div><div id="tabR"></div>
+    <div id="endBox"></div><div id="rows"></div><div id="runBox"></div></div><div id="tabE"></div><div id="tabF"></div><div id="tabR"></div><div id="tabP"></div>
   </div></div>
   <div id="gate"><div class="gl"><i></i></div><div class="gr"><i></i></div></div>
   <div id="nav">
@@ -925,11 +944,11 @@ body:not(.wide) #labHead b{font-size:16px}body:not(.wide) .smps span{font-size:1
     <button id="navCodex"><span class="i">📖</span>图鉴</button>
     <button id="autoBtn"><span class="i">🎯</span><span id="autoTxt">技能手动</span></button>
     <button id="navSpeed"><span class="i">⏩</span><span id="spdTxt">速度 ×1</span></button>
-    <button id="navForge" class="gold"><span class="i">⚒️</span>强化<span class="dot" id="forgeDot"></span></button>
+    <button id="navForge" class="gold"><span class="i">🧪</span>研发<span class="dot" id="forgeDot"></span></button>
     <button id="navNext"><span class="i">🔁</span><span id="nextTxt">自动下一关</span></button>
     <button id="navSet"><span class="i">⚙️</span>设置</button>
   </div>
-  <div id="cover"><canvas id="cvCover" role="img" aria-label="墙外长夜封面：僵尸叠成尸堆，快要翻过城墙"></canvas><div id="cvTop"><button id="cvTitle"></button><span class="gp"><button id="cvMute"></button><button id="cvFull">全屏</button></span></div><div id="cvSay" aria-hidden="true"></div><div id="cvStats"></div><div id="cvBtns"><button id="cvStart">开始守夜</button><div id="cvDiff"></div><button id="cvRun" class="md"></button><button id="cvEndless" class="md"></button><button id="cvEsc" class="md"></button><button id="cvRush" class="md"></button><div id="cvRow"></div><p id="cvTip"></p></div></div>
+  <div id="cover"><canvas id="cvCover" role="img" aria-label="墙外长夜封面：僵尸叠成尸堆，快要翻过城墙"></canvas><div id="cvTop"><button id="cvTitle"></button><span class="gp"><button id="cvMute"></button><button id="cvFull">全屏</button></span></div><div id="cvSay" aria-hidden="true"></div><div id="cvStats"></div><div id="cvBtns"><button id="cvStart">开始守夜</button><div id="cvDiff"></div><button id="cvRun" class="md"></button><button id="cvEndless" class="md"></button><button id="cvRush" class="md"></button><div id="cvRow"></div><p id="cvTip"></p></div></div>
   <div id="toast" role="status"></div>
   <div id="modalWrap"><div id="modal"><h2 id="mTitle"></h2><div class="body" id="mBody"></div><div class="btns" id="mBtns"></div></div></div>
 </div>
@@ -1149,7 +1168,7 @@ const wallL = () => wallN() + B.tall, wallH = () => wallPx(wallL());
 const cmdBonus = lv => G.run ? (lv > 0 ? .3 + .1*proU('cmd') : 0) : lv > 0 ? Math.min(.5, 0.1 + 0.004*lv) : 0;
 // 远征里兵种用一套单独的基础伤害，不吃平时的等级
 const RUNDMG = {rifle:9, flame:1.7, rocket:26, gren:24, sniper:34, cryo:8, tesla:13, cmd:0, laser:24, guard:12, mgun:2.4, blade:17, hydro:11, scout:10, medic:0, acid:12, aero:10, eng:0, sage:22, sonic:24, bow:12, dogk:9, dicer:6, exor:13, saw:7, rail:125, geo:15, mort:27, wash:7.5, drone:5, hammer:25, mech:36, star:88, reap:19};
-function unitDmg(u, lv){ if (G.run) return RUNDMG[u.id]*TB[TIER[u.id]]*(1 + .12*(lv-1))*(1 + cmdOn); return u.dmg * Math.pow(lv, .22) * wallBonus() * (1 + cmdOn); }
+function unitDmg(u, lv){ if (G.run) return RUNDMG[u.id]*TB[TIER[u.id]]*(1 + .12*(lv-1))*(1 + cmdOn); return u.dmg * Math.pow(lv, .22) * wallBonus() * (1 + cmdOn) * (1 + pplDmg(u.id)); }
 function unitCost(u, lv){ return Math.ceil(u.cost0 * Math.pow(1 + .22*(lv-1), TUNE.cP)); }
 // 无尽模式全兵种、全技能开放；闯关仍按关卡解锁（在无尽里升的级保留，解锁后直接能用）
 const unlockedUnit = u => G.endless || G.run || save.maxStage >= u.unlock;
@@ -1157,14 +1176,16 @@ const unlockedSkill = s => opF('noSk') ? false : G.run ? !G.run.sk || G.run.sk.i
 const modOf = n => Object.assign({rate:1, range:1, spd:1}, chapOf(n).mod);
 
 // 关卡数值（前 knee 关涨得快，之后放缓）
-const TUNE = {hp0:9, hpA:.17, hpP:2.4, cP:1.6, coP:1.1, eP:.35, eA:.1, ks:.45, tough:.955, ramp:0.12, boss:40, matchA:22, matchB:.16, matchMax:40, spd:1.7, cnt0:20, cntG:7, lab:1.6, drop:.09, drop0:.012, cntMax:360, bury:.3, climb:.5,
+const TUNE = {hp0:9, hpA:.17, hpP:1.86, hpQ:.54, hpN:30, bomb:.35, cP:1.6, coP:1.1, eP:.35, eA:.1, ks:.45, tough:.955, ramp:0.12, boss:40, matchA:22, matchB:.16, matchMax:40, spd:1.7, cnt0:20, cntG:7, lab:1.6, drop:.09, drop0:.012, cntMax:360, bury:.3, climb:.5,
   wv:.4, corpse:1, corB:.5, corT:18, corCap:.45, corR:14, corBurn:.25, corBoom:.5, eSec:9, eLin:.6, eExp:1.145, eCnt0:14, eCntG:4, eCntMax:110, eff:1.6, rxE:.2, rxD:1.6, push:9, news:2.1};
-const zHp   = n => TUNE.hp0 * Math.pow(1 + TUNE.hpA*n, TUNE.hpP) * (1 + TUNE.ramp*(n%10));
+const zHp   = n => TUNE.hp0 * Math.pow(1 + TUNE.hpA*n, TUNE.hpP + TUNE.hpQ/(1 + Math.pow(n/TUNE.hpN, 1.3))) * (1 + TUNE.ramp*(n%10));
 const zCoinN = () => G.endless ? Math.floor(save.maxStage*.7) : G.n;
 const zCoin = n => 2 * Math.pow(1 + .25*n, TUNE.coP);
 // 无限金币下，僵尸血量跟随玩家战力，否则满级后什么机制都看不到
 // hpBase 是没乘难度的血量，技能和工事的伤害按它算，所以难度调高是真的更难
-function zHpNow(n){ return hpBase(n)*dif().hp; }
+function zHpNow(n){ return hpBase(n)*difHp(n); }
+// 闯关和外勤里，难度越高，越往后的关卡血量涨得越多
+const difHp = n => { const d = dif(); return d.hp*(G.mode || G.run || G.endless ? 1 : (1 + d.up*Math.min(1, n/70))*(G.op ? 1.6 : 1)); };
 // 改难度、开关“跟着你变强”时，场上的僵尸立刻按新血量换算
 function reHp(f){ const a = zHpNow(G.n); f(); const k = zHpNow(G.n)/a; if (Number.isFinite(k) && k > 0 && k !== 1) for (const z of zombies){ z.hp *= k; z.maxHp *= k; z.shield *= k; z.maxShield *= k; } persist(); }
 function setDiff(i){ reHp(() => { save.diff = i; }); }
@@ -1342,10 +1363,10 @@ function pickType(n, sp, env){
 const waveN = n => 3 + Math.min(3, Math.floor(n/12));
 // 难度：血量、数量、速度、奖励。远征不用它，远征有自己的危机等级
 const DIFF = [
-  {name:'轻松', hp:.6,  cnt:.8,  spd:.92, rw:.8, tip:'僵尸血量 -40%，数量减少，适合挂机'},
-  {name:'普通', hp:1,   cnt:1,   spd:1,   rw:1,  tip:'标准难度'},
-  {name:'困难', hp:2.1, cnt:1.2, spd:1.08,rw:1.5,tip:'僵尸血量提高一倍以上，数量 +20%，移动速度略微提高。金币和通关材料 ×1.5'},
-  {name:'噩梦', hp:2.8, cnt:1.4, spd:1.16,rw:2,  tip:'僵尸血量为普通难度的 2.8 倍，数量 +40%，移动速度提高。金币和通关材料 ×2'}];
+  {name:'轻松', hp:.6, up:.3,  cnt:.8,  spd:.92, rw:.8, tip:'僵尸血量 -40%，数量减少，适合挂机'},
+  {name:'普通', hp:1, up:1,  cnt:1,   spd:1,   rw:1,  tip:'标准难度'},
+  {name:'困难', hp:2.1, up:1.9, cnt:1.2, spd:1.08,rw:1.5,tip:'僵尸血量提高一倍以上，数量 +20%，移动速度略微提高，越往后血量涨得越快。金币和通关材料 ×1.5'},
+  {name:'噩梦', hp:2.8, up:5, cnt:1.4, spd:1.16,rw:2,  tip:'僵尸血量为普通难度的 2.8 倍，后期可达 8 倍，数量 +40%，移动速度提高。金币和通关材料 ×2'}];
 const dif = () => G.run ? DIFF[1] : DIFF[save.diff] || DIFF[1];
 const totalOf = n => Math.round(Math.min(TUNE.cnt0 + TUNE.cntG*n, TUNE.cntMax) * ({mound:1.35, sky:.6}[specialOf(n)] || 1));
 function buildWaves(n){
@@ -1678,7 +1699,7 @@ function updateForts0(){ const s = $('#scrap'); if (!s || !G.forts) return; s.in
   $('#toolTip').textContent = G.tool === 'up' ? '点击要升级的工事，3 级后可以改造' : G.tool ? '点击地上的圆圈放置。' + fortOf(G.tool).desc : save.aim ? '守夜炮自动瞄准中，按住鼠标可手动操作，G 键开关' : save.auto ? '按住鼠标射击，爆头伤害更高。废料会自动用于修建工事' : '按住鼠标射击，爆头伤害更高。废料足够时可以修建工事'; cv.style.cursor = 'crosshair'; }
 
 function resetBattle(){
-  G.mode = G._m || null; G._m = null; G.op = G._op || null; G._op = null; uavs = []; lifts = []; stops = []; souls = []; smpN = 0; G.smp = {}; folks = []; { const b = $('#whBtn'); if (b) b.style.display = 'none'; }
+  G.mode = G._m || null; G._m = null; G.op = G._op || null; G._op = null; uavs = []; lifts = []; stops = []; souls = []; smpN = 0; G.smp = {}; folks = []; G.sv = null; { const b = $('#whBtn'); if (b) b.style.display = 'none'; }
   G.wave = -1; G.queue = []; G.gap = 1.6; G.waveT = 0; G.rush = 1; G.killed = 0; G.earned = 0; G.t = 0; G.cardFor = -1; G.cards = {}; G.mineT = 0; G.oilT = 0;
   G.lives = G.run ? G.run.lives : livesMax(); G.shM = G.run ? G.run.shM : SHB; G.sh = G.run ? G.run.sh : SHB; G.leak = 0; G.got = {cry:0, part:0, med:0}; G.pre = 0; G.endT = 0; G.lostT = 0; G.owe = 0; G.hold = 0; G.slowmo = 0; gibs=[]; ghosts=[]; bossQ=[]; drops=[]; vaults=[]; blood=[]; lens=[]; later=[]; allies=[]; G.sn = 0; G.scT = 0; G.scA = 0; G.rain = 0; G.skn = 0; G.wl = 0; G.harv = false; G.fl = null; G.kb = 0; G.mir = 0; G.kpu = 0; G.kba = 0; kc.n = 0; kc.t = 0; keepBlood(); resetForts();
   G.pile = 0; G.rageT = 0; G.frostT = 0; G.powT = 0; G.state = 'play'; B = newBuf(); G.free = (hasR('sand') ? 2 : 0) + tkN('c9'); G.arm = 0; G.armT = 0; G.stT = 0; G.raT = 0; G.wiT = 0; G.kp = 0; G.kv = 0;
@@ -1692,7 +1713,7 @@ function startLevel(n){
   G.endless = false; G.n = G.env = n; save.stage = n; persist();
   G.mod = modOf(n); G.special = specialOf(n);
   G.waves = buildWaves(n); G.total = G.waves.reduce((a,w) => a + w.length, 0);
-  resetBattle();
+  resetBattle(); pplRoll(n);
   const sp = G.special, bs = bossOf(n);
   banner(sp ? SPECIAL[sp].name : stageLabel(n), G.total + ' 只僵尸正在接近' + (bs ? ' · 首领' + ZT[bs].name : '') + (sp ? ' · ' + SPECIAL[sp].desc : n%10===0 ? ' · ' + chapOf(n).rule : ''), false, 2200);
   updateTop();
@@ -1907,7 +1928,7 @@ function hurt(z, dmg, txt, kind){
   if (z.hp > 0 && Math.random() < .04) sfx('zhurt', z.x, z.size);
   if (z.hp <= 0){ if (!revive(z, kind)) killZ(z, kind, dmg); } else if (G.endless && kind) schHit(z, dmg, kind);
 }
-let shDepth = 0;
+let shDepth = 0, bmDepth = 0;
 function killZ(z, kind, dmg){
   if (z.d.human) return humanDown(z);
   z.dead = true; sfx('splat', z.x); if (Math.random() < .5) sfx('zdie', z.x, z.size); save.kills++; makeCorpse(z); deathFx(z, kind, dmg); acidHit(z); rollDrop(z);
@@ -1917,9 +1938,9 @@ function killZ(z, kind, dmg){
   if (z.d.boss) bump('bk'); if (kc.n > 0) topSt('kc', kc.n);
   onKill(z, kind); if (G.endless && G.state === 'play') schKill(z, kind);
   if (!G.run && texts.length < 16 && (z.state !== 'pile' || Math.random() < .35)) texts.push({x: z.x, y: z.y - 30*z.size, txt: '+' + fmt(c), life: 1, col: '#ffd65a', sz: 12});
-  if (z.type === 'bomber') boom(z.x, z.y-8, 42, z.maxHp*2.2);
+  if (z.type === 'bomber' && bmDepth < 2){ const ri = rxIn; bmDepth++; rxIn = 1; boom(z.x, z.y-8, 38, z.maxHp*TUNE.bomb*(bmDepth > 1 ? .5 : 1)); rxIn = ri; bmDepth--; }   // 自爆尸会误伤同伴，但不能一路连环炸下去
   const shK = B.shatter + (awake('ice', 1) ? (awake('ice', 4) ? 2 : 1) : 0);
-  if (shK && shDepth < 3 && (z.slowT > 0 || G.frostT > 0)){ shDepth++; boom(z.x, midY(z), 30, Math.min(z.maxHp, eff()*3)*.45*shK, {ice: 1}); shDepth--; }
+  if (shK && shDepth < 2 && (z.slowT > 0 || G.frostT > 0)){ shDepth++; boom(z.x, midY(z), 30, Math.min(z.maxHp, eff()*3)*.45*shK, {ice: 1}); shDepth--; }
   mobDie(z, kind); w2Die(z, kind); if (z.type === 'splitter') for (let i=0;i<3;i++) spawnZombie('mini', {x: z.x + rand(-6,6), y: z.y, fling: true});
 }
 let later = [];             // 延时触发的东西
@@ -2599,7 +2620,7 @@ function win(){
   G.state = 'win';
   if (G.lives === 1) bump('one');
   if (!G.run && pzOn() && G.n >= 20 && !G.nzN) bump('quiet');
-  const n = G.n, bonus = Math.round(zCoin(n)*8) * (save.dbl ? 2 : 1);
+  pplWin(); const n = G.n, bonus = Math.round(zCoin(n)*8) * (save.dbl ? 2 : 1);
   save.coins += bonus; G.earned += bonus;
   const st = G.lives >= livesMax() && G.sh >= G.shM ? 3 : G.lives + G.sh >= (livesMax() + G.shM)*.6 ? 2 : 1;
   gain('med', Math.max(0, st - (save.star[n] || 0))); gain('part', Math.ceil((2 + Math.floor(n/12))*dif().rw)); gain('cry', Math.ceil((1 + Math.floor(n/15))*dif().rw)); save.dw[n] = Math.max(save.dw[n]||0, save.diff);
@@ -2615,7 +2636,7 @@ function win(){
   }
   updatePanel();
   G.nextT = unl.length ? 3.6 : 1.8;
-  showResult('胜利', `<div>${stageLabel(n)} 通关</div><div class="st3">${'★'.repeat(st)}<span>${'★'.repeat(3-st)}</span></div><div class="big"><span class="coin"></span>+${fmt(G.earned)}</div><div class="dim">防线 ${G.lives}/${livesMax()}，护盾 ${G.sh}/${G.shM}${st<3?'，一只都不放过可得三星':''}</div>` + gotHtml() +
+  showResult('胜利', `<div>${stageLabel(n)} 通关</div><div class="st3">${'★'.repeat(st)}<span>${'★'.repeat(3-st)}</span></div><div class="big"><span class="coin"></span>+${fmt(G.earned)}</div><div class="dim">防线 ${G.lives}/${livesMax()}，护盾 ${G.sh}/${G.shM}${st<3?'，一只都不放过可得三星':''}</div>` + gotHtml() + pplHtml() +
     unl.map(t => `<div class="unlock">🎉 ${t}</div>`).join('') + (save.autoNext ? '<div class="dim" style="margin-top:6px">即将进入下一关…</div>' : ''),
     [{t:'下一关', f: () => startLevel(n + 1)}, {t:'重新挑战', cls:'sec', f: () => startLevel(n)}]);
 }
@@ -3576,7 +3597,7 @@ function drawSk2(){
   if (G.rainT > 0){ const a = Math.min(1, G.rainT); ctx.strokeStyle = `rgba(150,200,255,${.42*a})`; ctx.lineWidth = 1; ctx.beginPath(); const y0 = Math.max(-OY/S, -200), H = GROUND + 20 - y0; for (let i=0; i<90; i++){ const x = (i*61.7 + G.time*-90 + 9000) % (FIELD_W + 60), y = y0 + (i*97.3 + G.time*620) % H; ctx.moveTo(x, y); ctx.lineTo(x - 2.4, y + 15); } ctx.stroke(); ctx.fillStyle = `rgba(40,70,120,${.13*a})`; ctx.fillRect(-20, y0 - 20, FIELD_W + 60, H + 60); }
 }
 /* =================== 科技树 =================== */
-const TBR = [['火力','#ff7a5a'],['元素','#9a8cff'],['守备','#5fd98a'],['机械','#ffc857'],['远征','#6fc3e8']], TCOST = [0,1,1,2,3,6,4,5,8];
+const TBR = [['火力','#ff7a5a'],['元素','#9a8cff'],['守备','#5fd98a'],['机械','#ffc857'],['远征','#6fc3e8']], TCOST = [0,1,1,2,3,6,4,5,8,5,6,7,10,3];
 // b 哪条线，t 第几层，x 左右
 const TT = [
   {id:'a1', b:0, t:1, x:0,  icon:'✨', name:'曳光弹',     d:'全体伤害 +5%'},
@@ -3639,6 +3660,41 @@ const TT = [
   {id:'e10', b:4, t:7, x:-1, icon:'🥾', name:'老路熟路',  d:'第二、三幕步数 +1'},
   {id:'e11', b:4, t:7, x:1, icon:'📦', name:'加急物资',   d:'危机 3 及以上：初始弹壳 +20，并获得 1 张招募券'},
   {id:'e12', b:4, t:8, x:0, icon:'🎖️', name:'压箱底',     d:'危机 6 及以上：出发时获得 1 件随机遗物'},
+  {id:'a13', b:0, t:9, x:-1, icon:'🪛', name:'穿甲涂层',  a:{boss:.05}},
+  {id:'a14', b:0, t:9, x:1, icon:'📏', name:'长管枪械',   a:{range:.03}},
+  {id:'a15', b:0, t:10, x:0, icon:'🎚️', name:'弹道修正',  a:{dmg:.03, rate:.02}},
+  {id:'a16', b:0, t:11, x:-1, icon:'💣', name:'集束装药', a:{boom:.06}},
+  {id:'a17', b:0, t:11, x:1, icon:'🔥', name:'电热供弹',  a:{rate:.04}},
+  {id:'a18', b:0, t:12, x:0, icon:'✈️', name:'饱和轰炸',  d:'每 40 秒，一架轰炸机飞过战场，投下一排炸弹'},
+  {id:'a19', b:0, t:13, x:0, r:20, icon:'♾️', name:'持续改良', a:{dmg:.01}},
+  {id:'b13', b:1, t:9, x:-1, icon:'🕸️', name:'催化网络',  a:{rx:.05}},
+  {id:'b14', b:1, t:9, x:1, icon:'🧯', name:'液冷回路',   a:{cool:.03}},
+  {id:'b15', b:1, t:10, x:0, icon:'🔔', name:'共振腔',    a:{rx:.04, cold:.03}},
+  {id:'b16', b:1, t:11, x:-1, icon:'🧴', name:'白磷混合', a:{fire:.06}},
+  {id:'b17', b:1, t:11, x:1, icon:'❄️', name:'深冷剂',    a:{cold:.06}},
+  {id:'b18', b:1, t:12, x:0, icon:'🌐', name:'全域附着',  d:'每 25 秒，为所有僵尸附着一种随机元素'},
+  {id:'b19', b:1, t:13, x:0, r:20, icon:'♾️', name:'持续试验', a:{rx:.015}},
+  {id:'c13', b:2, t:9, x:-1, icon:'🎨', name:'双层涂料',  a:{acid:.08}},
+  {id:'c14', b:2, t:9, x:1, icon:'🕯️', name:'墙面打蜡',   a:{climb:.03}},
+  {id:'c15', b:2, t:10, x:0, icon:'🏛️', name:'加厚墙体',  a:{dur:.1, fhp:.04}},
+  {id:'c16', b:2, t:11, x:-1, icon:'🥋', name:'重型护具', a:{fhp:.06}},
+  {id:'c17', b:2, t:11, x:1, icon:'🪜', name:'预应力梁',  a:{dur:.12}},
+  {id:'c18', b:2, t:12, x:0, icon:'🚨', name:'最后防线',  d:'防线降到 3 点以下时，恢复 4 点防线，并冰冻所有僵尸 4 秒。每场限 1 次，远征中无效'},
+  {id:'c19', b:2, t:13, x:0, r:20, icon:'♾️', name:'持续加固', a:{dur:.03, fhp:.01}},
+  {id:'d13', b:3, t:9, x:-1, icon:'🔗', name:'精密轴承',  a:{fort:.04}},
+  {id:'d14', b:3, t:9, x:1, icon:'🚗', name:'拆车场',     a:{scrap:.06}},
+  {id:'d15', b:3, t:10, x:0, icon:'🎰', name:'自动装填',  a:{gun:.1}},
+  {id:'d16', b:3, t:11, x:-1, icon:'🪙', name:'高强合金', a:{fort:.05}},
+  {id:'d17', b:3, t:11, x:1, icon:'🔦', name:'双路供电',  a:{gun:.08, fort:.02}},
+  {id:'d18', b:3, t:12, x:0, icon:'🏗️', name:'无人工厂',  d:'每 45 秒，修好所有路障，并获得 15 废料'},
+  {id:'d19', b:3, t:13, x:0, r:20, icon:'♾️', name:'持续量产', a:{fort:.01, gun:.01}},
+  {id:'e13', b:4, t:9, x:-1, icon:'🧵', name:'缝补手艺',  a:{rdm:.02}},
+  {id:'e14', b:4, t:9, x:1, icon:'📒', name:'旧账本',     a:{rsh:8}},
+  {id:'e15', b:4, t:10, x:0, icon:'🌙', name:'夜行经验',  a:{rdm:.03}},
+  {id:'e16', b:4, t:11, x:-1, icon:'🧾', name:'批发价',   a:{rdi:.02}},
+  {id:'e17', b:4, t:11, x:1, icon:'🥫', name:'压缩干粮',  a:{rsh:10}},
+  {id:'e18', b:4, t:12, x:0, icon:'🪖', name:'老班底',    d:'远征初始希望 +1，并获得 1 张招募券'},
+  {id:'e19', b:4, t:13, x:0, r:20, icon:'♾️', name:'持续操练', a:{rdm:.01}},
 ];
 // 小节点：夹在大节点中间，每个只加一点点。k 加什么，v 加多少
 const TSM = {
@@ -3647,40 +3703,43 @@ const TSM = {
   acid:['▫️','防酸涂层', .05, v => `工事和士兵受到的腐蚀 -${v}%`], dur:['▫️','钢筋加密', .04, v => `工事耐久 +${v}%`], climb:['▫️','墙面打磨', .01, v => `僵尸攀爬速度 -${v}%`], fhp:['▫️','护具', .02, v => `近战兵生命 +${v}%`],
   fort:['▪️','工事调校', .015, v => `工事威力 +${v}%`], scrap:['▪️','废料分拣', .02, v => `废料获取量 +${v}%`], gun:['▪️','守夜炮保养', .03, v => `守夜炮伤害 +${v}%`],
   rdm:['🔻','行前训练', .01, v => `远征中全体伤害 +${v}%`], rsh:['🔻','零钱', 3, v => `远征初始弹壳 +${v}`], rdi:['🔻','老交情', .01, v => `商店价格 -${v}%`]};
-// 每条线 7 段，每段左右各一个
-[['dmg','rate','boss','dmg','range','rate','boom','dmg','boss','rate','dmg','boom','rate','dmg'], ['rx','cool','cold','rx','fire','cool','rx','fire','cold','rx','cool','fire','rx','cool'], ['acid','dur','climb','fhp','dur','acid','fhp','climb','acid','dur','fhp','acid','dur','climb'], ['fort','scrap','gun','fort','scrap','gun','fort','fhp','gun','scrap','fort','gun','scrap','fort'], ['rsh','rdm','rdi','rdm','rsh','rdm','rdi','rsh','rdm','rdi','rsh','rdm','rdi','rdm']]
+// 每条线 12 段，每段左右各一个
+[['dmg','rate','boss','dmg','range','rate','boom','dmg','boss','rate','dmg','boom','rate','dmg','boss','rate','boom','dmg','range','dmg','rate','boom','dmg','boss'], ['rx','cool','cold','rx','fire','cool','rx','fire','cold','rx','cool','fire','rx','cool','cold','fire','rx','cool','fire','cold','rx','fire','cool','rx'], ['acid','dur','climb','fhp','dur','acid','fhp','climb','acid','dur','fhp','acid','dur','climb','fhp','dur','acid','fhp','dur','climb','fhp','dur','dur','fhp'], ['fort','scrap','gun','fort','scrap','gun','fort','fhp','gun','scrap','fort','gun','scrap','fort','gun','fort','scrap','gun','fort','scrap','gun','fort','fort','gun'], ['rsh','rdm','rdi','rdm','rsh','rdm','rdi','rsh','rdm','rdi','rsh','rdm','rdi','rdm','rsh','rdm','rdm','rsh','rdi','rdm','rsh','rdm','rdm','rsh']]
   .forEach((l, b) => l.forEach((k, i) => { const m = TSM[k], t = Math.floor(i/2) + 1; TT.push({id: 'abcde'[b] + 's' + (i + 1), b, t: t + .5, x: i % 2 ? 1 : -1, s: k, icon: m[0], name: m[1], d: m[3](m[2] < 1 ? Math.round(m[2]*1000)/10 : m[2])}); }));
-const ttCost = q => q.s ? q.t < 4 ? 1 : q.t < 6 ? 2 : 3 : TCOST[q.t];
+const TSF = v => v < 1 ? Math.round(v*1000)/10 : v, tlv = q => q.r ? (save.tt && +save.tt[q.id]) || 0 : hasT(q.id);
+for (const q of TT) if (q.a) q.d = Object.keys(q.a).map(k => TSM[k][3](TSF(q.a[k]))).join('，');
+// 最顶上的 r 节点可以反复点，一次比一次贵
+const ttCost = q => q.s ? q.t < 4 ? 1 : q.t < 6 ? 2 : q.t < 8 ? 3 : 4 : TCOST[q.t] + (q.r ? tlv(q) : 0);
 var tsOk = 1, tsF, tsC;
 // 小节点加成的合计；远征里和大节点一起打折，远征那条线不打折
-function ts(k){ if (!tsOk) return 0; if (!tsC || tsF !== save.tt){ tsF = save.tt; tsC = {}; for (const q of TT) if (q.s && hasT(q.id)) tsC[q.s] = (tsC[q.s]||0) + TSM[q.s][2]; } return (tsC[k]||0)*(k[0] === 'r' && k !== 'rate' && k !== 'range' && k !== 'rx' ? 1 : tkK()); }
+function ts(k){ if (!tsOk) return 0; if (!tsC || tsF !== save.tt){ tsF = save.tt; tsC = {}; for (const q of TT) if (hasT(q.id)){ if (q.s) tsC[q.s] = (tsC[q.s]||0) + TSM[q.s][2]; if (q.a) for (const a in q.a) tsC[a] = (tsC[a]||0) + q.a[a]*tlv(q); } } return (tsC[k]||0)*(k[0] === 'r' && k !== 'rate' && k !== 'range' && k !== 'rx' ? 1 : tkK()); }
 const ttOf = id => TT.find(q => q.id === id), endN0 = () => Object.keys(save.ends || {}).length;
 // 科研点按打过的进度算，不用专门去刷
-const TPT = () => [['闯关', Math.floor(save.maxStage/2)], ['星星', Math.floor(Object.values(save.star || {}).reduce((a,b) => a + b, 0)/6)], ['外勤', opPts()], ['无尽', Math.min(40, Math.floor((save.best.eWave||0)/5))], ['远征', Math.min(30, 3*(save.best.clear||0))], ['结局', 5*endN0()], ['隐藏关', 3*hidN()], ['成就', Math.floor(Object.keys(save.ach || {}).length/3)]];
-const ttAll = () => TPT().reduce((a,q) => a + q[1], 0), ttUsed = () => TT.reduce((a,q) => a + (hasT(q.id) ? ttCost(q) : 0), 0), ttLeft = () => save.infMat ? Infinity : ttAll() - ttUsed();
+const TPT = () => [['闯关', Math.floor(save.maxStage/2)], ['星星', Math.floor(Object.values(save.star || {}).reduce((a,b) => a + b, 0)/6)], ['外勤', opPts()], ['无尽', Math.min(60, Math.floor((save.best.eWave||0)/5))], ['营救', Object.values(save.best.escC || {}).reduce((a, b) => a + Math.floor(b/12), 0)], ['研究', Math.floor(Object.values((save.rd || {}).lv || {}).reduce((a, b) => a + b, 0)/2)], ['远征', Math.min(45, 3*(save.best.clear||0))], ['结局', 5*endN0()], ['隐藏关', 3*hidN()], ['成就', Math.floor(Object.keys(save.ach || {}).length/3)]];
+const ttAll = () => TPT().reduce((a,q) => a + q[1], 0), ttUsed = () => TT.reduce((a,q) => a + (q.r ? tlv(q)*3 + tlv(q)*(tlv(q) - 1)/2 : hasT(q.id) ? ttCost(q) : 0), 0), ttLeft = () => save.infMat ? Infinity : ttAll() - ttUsed();
 // 前置：小节点接在下面的大节点上，大节点接在下面的小节点上；左右分岔时各走各的，加大节点两边都要
-const ttPre = q => { const l = TT.filter(o => o.b === q.b && o.t === q.t - .5); return q.x && l.some(o => o.x === q.x) ? l.filter(o => o.x === q.x) : l; }, isCap = q => q.t === 5 || q.t === 8;
+const ttPre = q => { const l = TT.filter(o => o.b === q.b && o.t === q.t - .5); return q.x && l.some(o => o.x === q.x) ? l.filter(o => o.x === q.x) : l; }, isCap = q => q.t === 5 || q.t === 8 || q.t === 12;
 function ttReq(q){ const l = ttPre(q); return !l.length || (isCap(q) ? l.every(o => hasT(o.id)) : l.some(o => hasT(o.id))); }
-const ttCan = q => !hasT(q.id) && ttReq(q) && ttLeft() >= ttCost(q), ttAny = () => TT.some(ttCan);
+const ttCan = q => (q.r ? tlv(q) < q.r : !hasT(q.id)) && ttReq(q) && ttLeft() >= ttCost(q), ttAny = () => TT.some(ttCan);
 let ttSel = 'a1';
 function openTech(){
-  const H = 47, HT = 15*H + 66, X = q => 10 + 20*q.b + q.x*4.9, Y = q => HT - 66 - (q.t - 1)*2*H - 22, s = ttOf(ttSel), sc = overlayOpen && $('#ttBox') ? $('#mBody').scrollTop : 1e5, on = hasT(s.id), left = ttLeft(), c = ttCost(s);
+  const H = 47, HT = 25*H + 66, X = q => 10 + 20*q.b + q.x*4.9, Y = q => HT - 66 - (q.t - 1)*2*H - 22, s = ttOf(ttSel), sc = overlayOpen && $('#ttBox') ? $('#mBody').scrollTop : 1e5, on = s.r ? tlv(s) >= s.r : hasT(s.id), left = ttLeft(), c = ttCost(s);
   let ln = '', nd = ''; const L = (x1,y1,x2,y2,col,lit) => ln += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${lit ? col : '#454f66'}" class="${lit ? 'on' : ''}"/>`;
   for (const q of TT){ const col = TBR[q.b][1], me = hasT(q.id); if (q.t === 1) L(50, HT - 22, X(q), Y(q), col, me); else for (const o of ttPre(q)) L(X(o), Y(o), X(q), Y(q), col, me && hasT(o.id));
-    nd += `<button class="tn${q.s ? ' sm' : ''}${me ? ' on' : ''}${ttCan(q) ? ' can' : ''}${!me && !ttReq(q) ? ' lk' : ''}${isCap(q) ? ' cap' : ''}${q.id === ttSel ? ' sel' : ''}" data-id="${q.id}" style="left:${X(q)}%;top:${Y(q)}px;--c:${col}" aria-label="${q.name}">${q.s ? '' : q.icon}</button>`; }
+    nd += `<button class="tn${q.s ? ' sm' : ''}${me ? ' on' : ''}${ttCan(q) ? ' can' : ''}${!me && !ttReq(q) ? ' lk' : ''}${isCap(q) ? ' cap' : q.r ? ' cap rp' : ''}${q.id === ttSel ? ' sel' : ''}" data-id="${q.id}" style="left:${X(q)}%;top:${Y(q)}px;--c:${col}" aria-label="${q.name}">${q.s ? '' : q.icon}${q.r ? `<u>${tlv(q)}</u>` : ''}</button>`; }
   showModal('科技树', `<div class="dim" style="margin-bottom:6px">科研点 <b style="color:#8fe0ff;font-size:17px">${left === Infinity ? '∞' : left}</b>${left === Infinity ? '' : `（累计获得 ${ttAll()}，已使用 ${ttUsed()}）<br>${TPT().map(q => q[0] + ' ' + q[1]).join(' · ')}`}${G.run ? `<br>本次远征为危机 ${G.run.asc||0}，科技效果 ${Math.round(tkK()*100)}%` : ''}</div>` +
     `<div class="ttree" id="ttBox" style="height:${HT}px"><svg viewBox="0 0 100 ${HT}" preserveAspectRatio="none">${ln}</svg>${nd}<div class="troot">🔬</div>${TBR.map((q,i) => `<span class="tbn" style="left:${10 + 20*i}%;color:${q[1]}">${q[0]}</span>`).join('')}</div>` +
-    `<div class="tdet" style="--c:${TBR[s.b][1]}"><span>${s.s ? '●' : s.icon}</span><div><b>${s.name}</b><i>${s.d}</i></div>${on ? '<em>已点亮</em>' : `<button id="ttGo" ${ttCan(s) ? '' : 'disabled'}>${ttReq(s) ? `点亮 · ${c} 点` : isCap(s) ? '需要先解锁下方两项' : '需要先解锁下方一项'}</button>`}</div>`,
+    `<div class="tdet" style="--c:${TBR[s.b][1]}"><span>${s.s ? '●' : s.icon}</span><div><b>${s.name}${s.r ? `<small>${tlv(s)}/${s.r} 级</small>` : ''}</b><i>${s.r ? '每级：' : ''}${s.d}</i></div>${on ? `<em>${s.r ? '已满级' : '已点亮'}</em>` : `<button id="ttGo" ${ttCan(s) ? '' : 'disabled'}>${ttReq(s) ? `点亮 · ${c} 点` : isCap(s) ? '需要先解锁下方两项' : '需要先解锁下方一项'}</button>`}</div>`,
     [{t:'重置科技', cls:'sec', f: () => { save.tt = {}; persist(); ttFresh(); openTech(); }}, {t:'关闭', cls:'sec', f: closeOverlay}], true);
   $('#mBody').scrollTop = sc; $('#mBody').querySelectorAll('.tn').forEach(b => b.onclick = () => { ttSel = b.dataset.id; openTech(); });
-  const go = $('#ttGo'); if (go) go.onclick = () => { if (!ttCan(s)) return; save.tt = Object.assign({}, save.tt, {[s.id]: 1}); sfx('win'); persist(); ttFresh(); openTech(); const e = $(`.tn[data-id="${s.id}"]`); if (e) e.classList.add('pop'); };
+  const go = $('#ttGo'); if (go) go.onclick = () => { if (!ttCan(s)) return; save.tt = Object.assign({}, save.tt, {[s.id]: s.r ? tlv(s) + 1 : 1}); sfx('win'); persist(); ttFresh(); openTech(); const e = $(`.tn[data-id="${s.id}"]`); if (e) e.classList.add('pop'); };
 }
 function ttFresh(){ G.power = totalDps(); updatePanel(); }
 
 /* ---- 高级科技在场上的样子 ---- */
 let rods = [], vort = null, drones = [], dogs = [], mech = null, holes = [], sweep = null, TK = {};
 function resetTech(){
-  TK = {sat: 14, sun: 18, rain: 24, fence: 0, mech: 10, wave: 0, rod: 20, vor: 26, sta: 3, ln2: 12, push: 10, dT: 25, dome: 0, ov: 22}; rods = []; vort = null; holes = []; sweep = null; mech = null; G.sunT = 0; G.rw = 0; G.gh = 0; G.rxN = 0;
+  TK = {sat: 14, sun: 18, rain: 24, fence: 0, mech: 10, wave: 0, rod: 20, vor: 26, sta: 3, ln2: 12, push: 10, dT: 25, dome: 0, ov: 22, bomb: 28, aura: 16, fix: 45, last: 0}; rods = []; vort = null; holes = []; sweep = null; mech = null; G.sunT = 0; G.rw = 0; G.gh = 0; G.rxN = 0;
   drones = hasT('a6') ? [0,1,2].map(i => ({i, x: WALL_R + 40 + i*40, y: 0, cd: i*.2, a: 0})) : []; dogs = hasT('d6') ? (hasT('d10') ? [0,1,2,3] : [0,1]).map(i => ({i, x: WALL_R + 40 + i*24, dir: 1, cd: i*.3, ph: 0, run: 0})) : [];
   if (!G.endless && tkN('d5')){ const [id, i] = G.plan[2]; if (!G.forts[i]) G.forts[i] = {id, lv: 1, t: 0, hp: 0, down: 0}; }
 }
@@ -3723,6 +3782,10 @@ function updateTech2(dt, E, live){ const E0 = eff();
   if (hasT('b12')){ if (!vort && live && (TK.vor -= dt*tkK()) <= 0){ TK.vor = 35; vort = {x: crowdX(), t: 5, k: 0, n: 0}; banner('🌀 元素奇点', '', false, 900); sfx('boss'); }
     if (vort){ const v = vort; v.t -= dt; pull(v.x, 150, dt*3); if ((v.k -= dt) <= 0){ v.k = .5; const kd = ['fire','water','elec','ice'][v.n++ % 4]; srcZone = -1; for (const z of zombies.slice()) if (!z.dead && z.state !== 'dig' && Math.abs(z.x - v.x) < 48) hurt(z, E0*.11, false, kd); } if (v.t <= 0) vort = null; } }
   if (hasT('c10') && (TK.push -= dt) <= 0){ const l = zombies.filter(z => !z.dead && !z.d.boss && (z.state === 'climb' || z.state === 'pile' && z.lvl + z.d.bulk >= colH[z.col])).sort((a,b) => a.y - b.y).slice(0, Math.max(1, Math.round(5*tkK()))); if (l.length){ TK.push = 15; l.forEach(z => fling(z, 1.2)); parts.push({ring: true, x: WALL_R, y: wallTopY() + 20, r: 6, R: 90, life: .4, max: .4, col:'150,220,255'}); sfx('wind', WALL_R); } }
+  if (hasT('a18') && live && (TK.bomb -= dt*tkK()) <= 0){ TK.bomb = 40; airRaid(.6); banner('✈️ 饱和轰炸', '', false, 900); }
+  if (hasT('b18') && live && (TK.aura -= dt*tkK()) <= 0){ TK.aura = 25; const e = pickOf(['f','w','i','e']); for (const z of zombies) if (!z.dead && z.x < FIELD_W && ZEL[z.type] !== e && !auras(z).length) auSet(z, e, 1); banner('🌐 全域附着', {f:'火', w:'水', i:'冰', e:'雷'}[e] + '元素', false, 900); sfx('rx1'); }
+  if (hasT('d18') && G.forts && (TK.fix -= dt*tkK()) <= 0){ TK.fix = 45; addScrap(10); G.forts.forEach(o => { if (o && o.id === 'gate'){ o.down = 0; o.hp = gateHp(o); } }); }
+  if (hasT('c18') && !G.run && !TK.last && G.lives > 0 && G.lives <= 3){ TK.last = 1; mend(4); G.frostT = Math.max(G.frostT, 4); G.slowmo = Math.max(G.slowmo, .5); banner('🚨 最后防线', '防线 +4', true, 1600); sfx('win'); }
   if (TK.dome > 0) TK.dome -= dt; if (hasT('c12') && live && (TK.dT -= dt) <= 0){ TK.dT = 45; TK.dome = 8*tkK(); banner('🔰 穹顶护盾', '', false, 900); sfx('win'); }
   if (hasT('d12') && live && G.forts && G.forts.some(Boolean) && (TK.ov -= dt) <= 0){ TK.ov = 40; G.fu = Math.max(G.fu, 6*tkK()); banner('🔆 工事超载', '', false, 900); G.forts.forEach((o, i) => o && parts.push({ring: true, x: slotX(i), y: GROUND - 8, r: 4, R: 60, life: .5, max: .5, col:'255,196,90'})); }
 }
@@ -3998,7 +4061,7 @@ function hideModal(){ overlayOpen = false; $('#modalWrap').classList.remove('sho
 // 结算弹窗上叠开任务/设置，关闭后回到结算弹窗
 let resultModal = null;
 function showResult(title, html, btns){ resultModal = [title, html, btns]; if (!overlayOpen) showModal(title, html, btns); }
-function closeOverlay(){ overlayOpen = false; if (coverOpen){ hideModal(); return refreshHome(); } if (G.run && G.state === 'rest') return runNext(); if (resultModal) showModal(...resultModal); else hideModal(); }
+function closeOverlay(){ overlayOpen = false; if (labOn){ labTabF(); labTabP(); } if (coverOpen){ hideModal(); return refreshHome(); } if (G.run && G.state === 'rest') return runNext(); if (resultModal) showModal(...resultModal); else hideModal(); }
 
 const wallSvg = `<svg width="34" height="34" viewBox="0 0 40 40"><rect x="8" y="12" width="24" height="24" fill="#6b707a"/><rect x="8" y="7" width="5" height="6" fill="#6b707a"/><rect x="17.5" y="7" width="5" height="6" fill="#6b707a"/><rect x="27" y="7" width="5" height="6" fill="#6b707a"/><rect x="16" y="20" width="8" height="8" fill="#1d2026"/><rect x="8" y="24" width="24" height="1.5" fill="#4b5059"/></svg>`;
 
@@ -4153,13 +4216,13 @@ function openMap(){
     h += `<div class="chap${open?'':' shut'}" id="ch${c}" style="background:linear-gradient(100deg,${P.top},${P.bot})"><div class="ct"><b>第 ${c+1} 章 ${ch.name}${c>=CHAPTERS.length?'·'+(Math.floor(c/CHAPTERS.length)+1):''}</b><span>${ch.rule}</span></div><div class="lvls">`;
     for (let i=0; i<10; i++){ const n = n0+i, st = save.star[n]||0, tag = bossOf(n) ? 'boss' : specialOf(n) ? 'spec' : '';
       h += `<button data-n="${n}" class="${n < save.maxStage && save.dw[n] > 1 ? 'dw' + save.dw[n] + ' ' : ''}${tag}${n===G.n && !G.endless?' cur':''}" ${n<=save.maxStage?'':'disabled'}>${i+1}<i>${n < save.maxStage ? '★'.repeat(st||1) : tag==='boss' ? '首领' : tag==='spec' ? '特殊' : ''}</i></button>`; }
-    h += '</div>' + OPS.filter(o => o.c === c + 1).map(opBtn).join('') + '</div>';
+    h += '</div>' + OPS.filter(o => o.c === c + 1).map(opBtn).join('') + escBtn(c) + '</div>';
   }
   h += `<div class="chap ops"><div class="ct"><b>其他外勤</b><span>在别的模式里达到条件后开放</span></div>${OPS.filter(o => o.need).map(opBtn).join('')}</div>`;
   h = `<div class="dim" style="margin-bottom:6px">${DIFF[save.diff].name}：${DIFF[save.diff].tip}</div>${diffBar()}` + h;
   showModal('选择关卡', h, [{t:'关闭', cls:'sec', f: closeOverlay}], true);
   bindDiff($('#mBody'), openMap); $('#goEndless').onclick = startEndless; $('#goRun').onclick = goRun;
-  $('#mBody').querySelectorAll('button[data-n]').forEach(b => b.onclick = () => startLevel(+b.dataset.n)); $('#mBody').querySelectorAll('[data-op]').forEach(b => b.onclick = () => openOp(b.dataset.op));
+  $('#mBody').querySelectorAll('button[data-n]').forEach(b => b.onclick = () => startLevel(+b.dataset.n)); $('#mBody').querySelectorAll('[data-op]').forEach(b => b.onclick = () => openOp(b.dataset.op)); $('#mBody').querySelectorAll('[data-esc]').forEach(b => b.onclick = () => openMode('esc', +b.dataset.esc));
   const e = !G.endless && cur > 0 && document.getElementById('ch' + cur); if (e) $('#mBody').scrollTop = e.offsetTop - $('#mBody').offsetTop - 6;
 }
 function openCodex(){
@@ -4175,7 +4238,7 @@ function openCodex(){
 
 /* =================== 强化 =================== */
 let forgeTab = 'cry';
-const FTAB = {cry:'研究', part:'改装', med:'技能', fort:'工事'}, payOf = k => k === 'fort' ? 'part' : k;
+const FTAB = {cry:'城防', part:'武器', med:'技能', fort:'工事'}, payOf = k => k === 'fort' ? 'part' : k;
 function forgeList(k){
   if (k === 'cry') return TECH.map(t => ({id: t.id, icon: `<span class="ei">${t.icon}</span>`, name: t.name, lv: tr(t.id), max: t.max, cost: techCost(t, tr(t.id)), d: t.d, buy: () => { save.tech[t.id] = tr(t.id) + 1; }}));
   if (k === 'part') return UNITS.map(u => { const g = GEAR[u.id], v = gr(u.id); return {id: u.id, icon: soldierSvg(u), name: u.name + ' · ' + g.name, lv: v, max: GEAR_MAX, cost: GEAR_COST[v], d: g.d, lock: unlockedUnit(u) ? '' : '通关 ' + stageLabel(u.unlock-1), buy: () => { save.gear[u.id] = v + 1; hop[u.id] = G.time + .5; }}; });
@@ -4183,25 +4246,25 @@ function forgeList(k){
   return SKILLS.map(s => { const v = sr(s.id); return {id: s.id, icon: `<span class="ei">${s.icon}</span>`, name: s.name, lv: v, max: SK_MAX, cost: SK_COST[v], d: SKUP[s.id], lock: unlockedSkill(s) ? '' : '通关 ' + stageLabel(s.unlock-1), buy: () => { save.sk[s.id] = v + 1; }}; });
 }
 const forgeCan = k => !save.infMat && forgeList(k).some(e => !e.lock && e.lv < e.max && save.mat[payOf(k)] >= e.cost);
-function openForge(hit){
-  const k = forgeTab, sc = overlayOpen ? $('#mBody').scrollTop : 0;
-  showModal('强化', `<div class="ftabs">${Object.keys(FTAB).map(m => `<button data-t="${m}" class="${m===k?'on':''}">${matSvg(payOf(m),20)}<span>${FTAB[m]}<b>${save.infMat ? '∞' : save.mat[payOf(m)]}</b></span>${forgeCan(m) ? '<i></i>' : ''}</button>`).join('')}</div><div class="dim" style="margin:2px 0 8px">${MAT[payOf(k)].name}：${MAT[payOf(k)].src}${G.run ? '<br>远征中效果减半' : ''}</div>` +
-    forgeList(k).map(e => { const full = e.lv >= e.max; return `<div class="fg${e.lock?' lk':''}${hit===e.id?' hit':''}"><div class="fi">${e.icon}</div><div class="fx"><b>${e.name}</b><span>${e.lv ? e.d(e.lv) : full ? '' : '未升级'}${!full && !e.lock ? `<em>${e.lv ? '' : ''}→ ${e.d(e.lv+1)}</em>` : ''}</span><div class="pips">${Array.from({length:e.max}, (_,i) => `<i class="${i<e.lv?'on':''}"></i>`).join('')}</div></div>` +
-      (e.lock ? `<button class="fb" disabled>${e.lock}</button>` : full ? '<button class="fb full" disabled>已满</button>' : `<button class="fb${canPay(payOf(k), e.cost)?'':' poor'}" data-id="${e.id}">${matSvg(payOf(k),16)}${e.cost}</button>`) + '</div>'; }).join(''),
-    [{t:'关闭', cls:'sec', f: closeOverlay}], true);
-  { const e = document.createElement('button'); e.textContent = '🛰️ 科技树' + (ttAny() ? ' ●' : ''); e.onclick = openTech; $('#mBtns').appendChild(e); }
-  if (hit) $('#mBody').scrollTop = sc;
-  $('#mBody').querySelectorAll('[data-t]').forEach(b => b.onclick = () => { forgeTab = b.dataset.t; openForge(); });
-  $('#mBody').querySelectorAll('.fb[data-id]').forEach(b => b.onclick = () => {
+// 强化现在是研发中心的一个标签页
+function openForge(){ hideModal(); if (labOn) setLabTab('f'); else openLab('f'); }
+function labTabF(hit){
+  if (!labOn || labTab !== 'f') return; const k = forgeTab, P = payOf(k), box = $('#tabF'), sc = $('#panel').scrollTop;
+  box.innerHTML = `<div class="ftabs">${Object.keys(FTAB).map(m => `<button data-t="${m}" class="${m===k?'on':''}">${matSvg(payOf(m),20)}<span>${FTAB[m]}<b>${save.infMat ? '∞' : save.mat[payOf(m)]}</b></span>${forgeCan(m) ? '<i></i>' : ''}</button>`).join('')}</div><button class="opb tt" id="toTech"><span>🛰️</span><b>科技树</b><i>${ttAny() ? '有科研点可用' : `已解锁 ${TT.filter(q => hasT(q.id)).length}/${TT.length} 项`}</i></button><div class="dim" style="margin:7px 0 8px">${MAT[P].name}：${MAT[P].src}${G.run ? '<br>远征中效果减半' : ''}</div>` +
+    forgeList(k).map(e => { const full = e.lv >= e.max; return `<div class="fg${e.lock?' lk':''}${hit===e.id?' hit':''}"><div class="fi">${e.icon}</div><div class="fx"><b>${e.name}</b><span>${e.lv ? e.d(e.lv) : full ? '' : '未升级'}${!full && !e.lock ? `<em>→ ${e.d(e.lv+1)}</em>` : ''}</span><div class="pips">${Array.from({length:e.max}, (_,i) => `<i class="${i<e.lv?'on':''}"></i>`).join('')}</div></div>` +
+      (e.lock ? `<button class="fb" disabled>${e.lock}</button>` : full ? '<button class="fb full" disabled>已满</button>' : `<button class="fb${canPay(P, e.cost)?'':' poor'}" data-id="${e.id}">${matSvg(P,16)}${e.cost}</button>`) + '</div>'; }).join('');
+  $('#panel').scrollTop = sc; $('#toTech').onclick = openTech;
+  box.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { forgeTab = b.dataset.t; labTabF(); });
+  box.querySelectorAll('.fb[data-id]').forEach(b => b.onclick = () => {
     const e = forgeList(k).find(x => x.id === b.dataset.id); if (!e || e.lock || e.lv >= e.max) return;
-    if (!canPay(payOf(k), e.cost)){ b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); return; }
-    if (!save.infMat) save.mat[payOf(k)] -= e.cost;
+    if (!canPay(P, e.cost)){ b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); return; }
+    if (!save.infMat) save.mat[P] -= e.cost;
     // 局内立刻生效：永久加成乘进当前强化里
     const o = newBuf(); e.buy(); const n = newBuf(); for (const q of ['dmg','rate','climb','rot']) B[q] *= n[q]/o[q]; if (k === 'cry' && e.id === 'life' && !G.run) G.lives++;
-    persist(); updatePanel(); updateMats(); openForge(e.id);
+    sfx('buy'); persist(); updatePanel(); updateMats(); labTabF(e.id);
   });
 }
-function updateMats(){ for (const k in MAT) setHtml($('#m_' + k + ' b'), save.infMat ? '∞' : String(save.mat[k])); $('#forgeDot').classList.toggle('show', forgeCan('cry') || forgeCan('part') || forgeCan('med') || forgeCan('fort')); }
+function updateMats(){ for (const k in MAT) setHtml($('#m_' + k + ' b'), save.infMat ? '∞' : String(save.mat[k])); $('#forgeDot').classList.toggle('show', forgeCan('cry') || forgeCan('part') || forgeCan('med') || forgeCan('fort') || labTodo()); }
 
 /* =================== 布阵 =================== */
 let formSel = -1;
@@ -4282,16 +4345,16 @@ const RD = [
 const rdOf = id => RD.find(r => r.id === id), RDT = [1, 2.2, 4, 7];
 function lab(){ return save.rd || (save.rd = {lv:{}, job:{}, smp:{gene:0, crys:0, chip:0}}); }
 function rdl(id){ return save.rd && save.rd.lv[id] || 0; }
-const rdCost = (r, l) => r.c.map(c => Math.ceil(c*(1 + l*.75))), rdMin = (r, l) => r.t*RDT[l], sciOn = s => save.maxStage >= s.need, sciFor = r => { const l = SCI.filter(s => sciOn(s) && !lab().job[s.id]); return l.find(s => s.f === r.g) || l[0]; };
+const rdCost = (r, l) => r.c.map(c => Math.ceil(c*(1 + l*.75))), rdMin = (r, l) => r.t*RDT[l], sciOn = s => save.maxStage >= s.need, sciFor = r => { const l = team().filter(s => sciOn(s) && !lab().job[s.id]); return l.find(s => s.f === r.g) || l[0]; };
 const rdBusy = id => Object.values(lab().job).some(j => j.id === id), tmS = s => s >= 3600 ? `${Math.floor(s/3600)} 小时 ${Math.floor(s%3600/60)} 分` : s >= 60 ? `${Math.floor(s/60)} 分${s%60 >= 1 ? ` ${Math.floor(s%60)} 秒` : '钟'}` : Math.ceil(s) + ' 秒';
-const rdSec = (r, l, s) => rdMin(r, l)*60*(s && s.f === r.g ? .7 : 1);
+const rdSec = (r, l, s) => rdMin(r, l)*60*(s && s.f === r.g ? .7 : 1)*(1 - rdHelp());
 function startRd(id){
   const r = rdOf(id), L = lab(), l = rdl(id), s = sciFor(r), c = rdCost(r, l); if (!s || l >= r.max || rdBusy(id) || SMK.some((k, i) => L.smp[k] < c[i])) return;
   SMK.forEach((k, i) => L.smp[k] -= c[i]); const T = rdSec(r, l, s)*1000; L.job[s.id] = {id, a: Date.now(), b: Date.now() + T}; sfx('buy'); persist(); labTabR(); say3(s.id, '开工了。');
 }
 // 按现实时间算，关了游戏也在做
 function tickRd(){
-  if (!save.rd) return; const L = save.rd, now = Date.now(); let any = 0;
+  tickPpl(); if (!save.rd) return; const L = save.rd, now = Date.now(); let any = 0;
   for (const k in L.job){ const j = L.job[k]; if (now < j.b){ if (j.a > now + 1000){ const T = j.b - j.a; j.a = now; j.b = now + T; } continue; } const r = rdOf(j.id); delete L.job[k]; any = 1; if (j.id.startsWith('ser:')){ const q = serOf(j.id.slice(4)); if (!q) continue; L.ser = L.ser || {}; L.ser[q.id] = (L.ser[q.id]||0) + 1; toast('🧪', '合成完成：' + q.n, '可以在研发中心为士兵注射'); sfx('evo'); say3(k, '别洒了。'); continue; } if (!r) continue; L.lv[j.id] = Math.min(r.max, rdl(j.id) + 1); toast(r.i, '研究完成：' + r.n, r.d(L.lv[j.id])); sfx('evo'); say3(k, '做好了，你看看。'); }
   if (any){ persist(); applyRd(); if (labOn){ labTabR(); labTabE(); } }
 }
@@ -4371,7 +4434,7 @@ function placeBase(){
 let labOn = false, labBusy = 0, labTab = 'u', labSel = 'rifle', labT = 0, labFl = 0;
 const wt = ms => new Promise(r => setTimeout(r, ms));
 async function gateGo(mid, zoom){
-  const g = $('#gate'), [l, r] = g.children, st = $('#stage'); labBusy = 1; g.style.display = 'block'; g.classList.remove('ok');
+  const g = $('#gate'), [l, r] = g.children, st = $('#stage'); labBusy = 1; g.classList.toggle('home', coverOpen); g.style.display = 'block'; g.classList.remove('ok');
   const io = (a, b, d, e) => Promise.all([l.animate([{transform:`translateX(${-a}%)`},{transform:`translateX(${-b}%)`}], {duration: d, easing: e, fill:'forwards'}).finished, r.animate([{transform:`translateX(${a}%)`},{transform:`translateX(${b}%)`}], {duration: d, easing: e, fill:'forwards'}).finished]);
   if (calm){ g.style.display = 'none'; mid(); labBusy = 0; return; }
   let z = null; if (zoom === 'in'){ const q = baseGeo(); st.style.transformOrigin = `${OX + (q.x + q.d)*S}px ${OY + (GROUND - 18)*S}px`; st.classList.add('zoom'); baseWant = 1; sfx('puff'); z = st.animate([{transform:'scale(1)'},{transform:`scale(${Math.min(5, CH*.8/(q.dh*S)).toFixed(2)})`}], {duration: 620, easing:'cubic-bezier(.55,0,.85,.4)', fill:'forwards'}); await wt(330); }
@@ -4381,11 +4444,13 @@ async function gateGo(mid, zoom){
   await io(0, 102, 430, 'cubic-bezier(.65,0,.2,1)'); g.style.display = 'none'; labBusy = 0;
 }
 let baseWant = 0;
-function openLab(tab){ if (labOn || labBusy || coverOpen) return; if (tab) labTab = tab; if (!save.seen._lab){ save.seen._lab = 1; $('#rdBtn').classList.remove('new'); } gateGo(() => labShow(true), 'in'); }
-function closeLab(){ if (!labOn || labBusy) return; gateGo(() => labShow(false), 'out'); }
-function labShow(on){ labOn = on; const e = $('#lab'); e.classList.toggle('on', on); e.setAttribute('aria-hidden', !on); if (on){ labT = 0; setLabTab(labTab); updatePanel(); $('#labBack').focus({preventScroll: true}); } }
+const labTodo = () => !G.run && UNITS.some(u => unlockedUnit(u) && !save.units[u.id]);
+// 从墙后面的楼进来有推镜头，从主页进来只关一次门
+function openLab(tab){ if (labOn || labBusy) return; if (tab) labTab = tab; if (!save.seen._lab){ save.seen._lab = 1; $('#rdBtn').classList.remove('new'); } gateGo(() => labShow(true), coverOpen ? '' : 'in'); }
+function closeLab(){ if (!labOn || labBusy) return; gateGo(() => { labShow(false); if (coverOpen) refreshHome(); }, coverOpen ? '' : 'out'); }
+function labShow(on){ labOn = on; const e = $('#lab'); e.classList.toggle('on', on); e.setAttribute('aria-hidden', !on); if (on){ e.classList.toggle('home', coverOpen); $('#labBack').textContent = coverOpen ? '‹ 返回主页' : '‹ 返回城墙'; labT = 0; setLabTab(labTab); updatePanel(); $('#labBack').focus({preventScroll: true}); } }
 function labOff(){ if (labOn) labShow(false); } // 回主页时直接关掉
-function setLabTab(t){ labTab = t; $('#labTabs').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); $('#tabU').style.display = t === 'u' ? '' : 'none'; $('#tabR').style.display = t === 'g' || t === 'r' ? '' : 'none'; $('#tabE').style.display = t === 'e' ? '' : 'none'; $('#panel').scrollTop = 0; labTabR(); labTabE(); labFl = .5; labInfo(); }
+function setLabTab(t){ labTab = t; $('#labTabs').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); for (const [q, l] of [['U','u'],['R','gr'],['E','e'],['F','f'],['P','p']]) $('#tab' + q).style.display = l.includes(t) ? '' : 'none'; $('#panel').scrollTop = 0; labTabR(); labTabE(); labTabF(); labTabP(); labFl = .5; labInfo(); }
 function rdCard(r){
   const l = rdl(r.id), full = l >= r.max, L = lab(), c = full ? [] : rdCost(r, l), s = sciFor(r), ent = Object.entries(L.job).find(q => q[1].id === r.id), lack = c.some((n, i) => L.smp[SMK[i]] < n);
   let foot; if (ent){ const j = ent[1]; foot = `<div class="rdp"><i data-a="${j.a}" data-b="${j.b}"></i></div><span class="rdt" data-b="${j.b}"></span>`; }
@@ -4394,13 +4459,15 @@ function rdCard(r){
 }
 function labTabR(){
   if (!labOn || labTab !== 'g' && labTab !== 'r') return; const L = lab(), gun = labTab === 'g';
-  $('#tabR').innerHTML = `<div class="smps">${SMK.map(k => `<span title="${SMP[k].src}">${smpSvg(k, 20)}<b>${L.smp[k]}</b>${SMP[k].name}</span>`).join('')}</div><div class="scis">${SCI.map(s => { const j = L.job[s.id], on = sciOn(s); return `<div class="sci${on ? '' : ' no'}"><b>${on ? s.n : '？？？'}</b><i>${on ? s.t + '研究用时 -30%' : `通关 ${stageLabel(s.need - 1)} 后加入`}</i>${j ? `<i>${jobN(j.id)}</i>` : ''}<em ${j ? `data-b="${j.b}"` : ''}>${!on ? '' : j ? '' : '空闲'}</em></div>`; }).join('')}</div>` +
+  $('#tabR').innerHTML = `<div class="smps">${SMK.map(k => `<span title="${SMP[k].src}">${smpSvg(k, 20)}<b>${L.smp[k]}</b>${SMP[k].name}</span>`).join('')}</div><div class="scis">${team().map(s => { const j = L.job[s.id], on = sciOn(s); return `<div class="sci${on ? '' : ' no'}"><b>${on ? s.n : '？？？'}</b><i>${s.ex ? s.t : on ? s.t + '研究用时 -30%' : `通关 ${stageLabel(s.need - 1)} 后加入`}</i>${j ? `<i>${jobN(j.id)}</i>` : ''}<em ${j ? `data-b="${j.b}"` : ''}>${!on ? '' : j ? '' : '空闲'}</em></div>`; }).join('')}</div>` +
     (gun ? RD.filter(r => r.g === 'gun').map(rdCard).join('') : [['bio','生物'],['mech','机械']].map(([g, n]) => `<div class="rdh">${n}</div>` + RD.filter(r => r.g === g).map(rdCard).join('')).join('')) + `<div class="dim" style="padding:8px 4px">${SMK.map(k => `${SMP[k].name}：${SMP[k].src}`).join('<br>')}</div>`;
   $('#tabR').querySelectorAll('[data-r]').forEach(b => b.onclick = () => startRd(b.dataset.r)); rdClock(); labInfo();
 }
 function rdClock(){ const now = Date.now(); $('#lab').querySelectorAll('[data-b]').forEach(e => { const b = +e.dataset.b; if (e.dataset.a){ e.style.width = clamp((now - e.dataset.a)/(b - e.dataset.a), 0, 1)*100 + '%'; return; } e.textContent = '还要 ' + tmS(Math.max(0, (b - now)/1000)); }); }
 function labInfo(){
-  const b = $('#labInfo'); if (labTab === 'g'){ const n = RD.filter(r => r.g === 'gun').reduce((a, r) => a + rdl(r.id), 0); b.innerHTML = `<b>守夜炮</b><p>架在墙头的双管机炮。</p><i>改装 ${n}/${RD.filter(r => r.g === 'gun').reduce((a, r) => a + r.max, 0)}</i>`; return; }
+  const b = $('#labInfo'); if (labTab === 'f'){ b.innerHTML = '<b>强化</b><p>花材料做永久升级，闯关、无尽和外勤里全额生效，远征里减半。</p>'; return; }
+  if (labTab === 'p'){ b.innerHTML = `<b>人员</b><p>${ppl().length ? '救回来的人住在这里，可以练成士兵，也可以跟着做研究。' : '宿舍还空着。'}</p>`; return; }
+  if (labTab === 'g'){ const n = RD.filter(r => r.g === 'gun').reduce((a, r) => a + rdl(r.id), 0); b.innerHTML = `<b>守夜炮</b><p>架在墙头的双管机炮。</p><i>改装 ${n}/${RD.filter(r => r.g === 'gun').reduce((a, r) => a + r.max, 0)}</i>`; return; }
   if (labTab === 'r'){ const j = Object.keys(lab().job).length; b.innerHTML = `<b>科学团队</b><p>${j ? `${j} 项研究进行中，关闭游戏后仍会继续` : '目前没有正在进行的研究'}</p>`; return; }
   const u = UNITS.find(q => q.id === labSel) || UNITS[0], c = BONDS.find(q => q.u.includes(u.id)); b.innerHTML = `<b>${u.name}${rkTag(u.id)}</b><p>${u.desc}</p><i>${save.el && save.el[u.id] !== undefined ? '◆ ' + EL[u.id][save.el[u.id]][0] + '　' : ''}${c ? c.i + ' ' + c.n : ''}${u.rate ? `　伤害 ${fmt1(unitDmg(u, Math.max(1, uLv(u))))}　每秒 ${u.rate} 次` : ''}</i>`;
 }
@@ -4445,7 +4512,7 @@ function drawLab(dt){
       c.save(); c.translate(x + 1,y-15 + Math.sin(t*.9 + i)*2.4); c.scale(1.35,1.35); c.rotate(Math.sin(t*.5 + i*2)*.07); drawZombie({type: ty, d: Object.assign({}, ZT[ty], {size: 1}), x:0, y:0, size:1, state:'fling', phase: Math.sin(t*.7 + i)*.25, flash:0, slowT:0, hp:0, maxHp:1, shield:0, lay:0, maxShield:1, shirt: ZT[ty].shirt, lean:0, jx: i, seen:1}); c.restore();
       c.fillStyle = g; c.fillRect(x-16,y-68, 32, 62); for (let b=0; b<7; b++){ const q = (t*(.16 + b*.03) + b*.21 + i*.4) % 1; ell('rgba(225,255,240,.6)', x - 11 + (b*7.3 % 22) + Math.sin(t*3 + b),y-9 - q*56, .7 + b % 3*.5); } box('rgba(255,255,255,.3)', x-13,y-66, 2, 56); box('#2a343d', x-19,y-6, 38, 10); box('#6b7c88', x-19,y-6, 38, 1.6); box('#2a343d', x-19,y-74, 38, 7); box('#6b7c88', x-19,y-74, 38, 1.5); ell('#7dff9e', x-13,y, 1.3); ell(Math.sin(t*3 + i) > 0 ? '#ffd65a' : '#5a4a1c', x-8,y, 1.3); }
     // 科学团队
-    const team = SCI.filter(sciOn), z0 = uw*(WIDE ? .1 : .06), gap = uw*(WIDE ? .2 : .17); team.forEach((s, i) => { const x = z0 + i*gap + 6, y = F + 5, j = L.job[s.id], K = WIDE ? 1.7 : 1.35; c.save(); c.translate(x, y); c.scale(K, K); figSci(s, t, !!j, i*2);
+    const crew = team().filter(sciOn), z0 = uw*(WIDE ? .1 : .06), gap = uw*(WIDE ? .2 : .17)*Math.min(1, 3.4/crew.length); drawPpl(t, uw, uh, F, D*k); crew.forEach((s, i) => { const x = z0 + i*gap + 6, y = F + 5, j = L.job[s.id], K = WIDE ? 1.7 : 1.35; c.save(); c.translate(x, y); c.scale(K, K); figSci(s, t, !!j, i*2);
       box('#37444f', 6,-8.6, 17, 2); box('#8a9aa6', 6,-8.6, 17, .7); lin('#232c34', 1.4, 8,-6.6, 8,0); lin('#232c34', 1.4, 21,-6.6, 21,0); box('#141b21', 10.4,-16, 9.4, 6.6); box(j ? '#2f6a5a' : '#22323c', 11.1,-15.3, 8, 5.2); if (j){ const p = clamp((Date.now() - j.a)/(j.b - j.a), 0, 1); for (let q=0; q<3; q++) box('#8dffca', 11.8,-14.6 + q*1.5, 2 + (Math.sin(t*4 + q*2)*.5 + .5)*4, .6); box('#0e1418', 6,-30, 14, 2.4); box('#7dff9e', 6.4,-29.6, 13.2*p, 1.6); if (s.f === 'gun' && Math.random() < .5){ const a = rand(-2.6,-.5); lin('#ffe6a0', .5, 15,-9, 15 + Math.cos(a)*rand(3,8),-9 + Math.sin(a)*rand(3,8)); glow('255,220,140', 15,-9, 7); } }
       const w = says[s.id]; if (w && w[1] > performance.now()){ c.font = '4.6px "Microsoft YaHei",sans-serif'; const m = c.measureText(w[0]).width + 6; c.fillStyle = '#f4f1e6'; c.beginPath(); c.roundRect(-2,-41, m, 8, 2); c.fill(); pol('#f4f1e6', 1,-33.4, 5,-33.4, 1.6,-30.6); c.fillStyle = '#22201c'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(w[0], 1,-36.9); } c.restore(); });
     // 展示台
@@ -4461,12 +4528,12 @@ function drawLab(dt){
 let rdT = 0;
 // 每帧跑一次：门、楼的按钮、屋里的画面
 function frameLab(dt){
-  baseOpen += (baseWant - baseOpen)*Math.min(1, dt*9); if (!coverOpen) placeBase(); if ((rdT -= dt) <= 0){ rdT = .5; tickRd(); if (labOn) rdClock(); $('#rdBtn').classList.toggle('todo', !G.run && UNITS.some(u => unlockedUnit(u) && !save.units[u.id])); } if (labOn && !coverOpen) drawLab(dt);
+  baseOpen += (baseWant - baseOpen)*Math.min(1, dt*9); if (!coverOpen) placeBase(); if ((rdT -= dt) <= 0){ rdT = .5; tickRd(); if (labOn) rdClock(); $('#rdBtn').classList.toggle('todo', labTodo()); } if (labOn) drawLab(dt);
 }
 function initLab(){
   $('#rdBtn').onclick = () => openLab(); $('#rdBtn').onpointerenter = () => baseHot = 1; $('#rdBtn').onpointerleave = () => baseHot = 0; $('#labBack').onclick = closeLab; if (!save.seen._lab) $('#rdBtn').classList.add('new');
   $('#labTabs').querySelectorAll('button').forEach(b => b.onclick = () => setLabTab(b.dataset.t)); UNITS.forEach(u => { const r = rowEls[u.id].row; r.dataset.u = u.id; r.addEventListener('pointerdown', () => pickLab(u.id)); });
-  document.addEventListener('keydown', e => { if (coverOpen || overlayOpen || e.ctrlKey || e.altKey || e.metaKey || e.repeat) return; const k = e.key.toLowerCase(); if (labOn && (k === 'escape' || k === 'c')){ e.preventDefault(); e.stopPropagation(); closeLab(); } else if (!labOn && k === 'c' && !G.tool) openLab(); }, true);
+  document.addEventListener('keydown', e => { if (coverOpen && !labOn || overlayOpen || e.ctrlKey || e.altKey || e.metaKey || e.repeat) return; const k = e.key.toLowerCase(); if (labOn && (k === 'escape' || k === 'c')){ e.preventDefault(); e.stopPropagation(); closeLab(); } else if (!labOn && k === 'c' && !G.tool) openLab(); }, true);
 }
 /* =================== 专精分支、超级药剂 =================== */
 const sg = v => (v > 0 ? '+' : '') + v + '%', ELN = {fire:'火', water:'水', elec:'雷', ice:'冰'};
@@ -5385,8 +5452,8 @@ function runNext(){
 let genA = 0;
 function newRun(sq, asc){ genA = asc||0;
   const max = LIVES - 2 + Math.floor(tr('life')/2) + Math.round((hasT('c1') + hasT('c8'))*TKA[Math.min(12, asc||0)]) - (asc >= 4 ? 3 : 0) + ((sq.pk||{}).max||0), env = shuf([0,1,2,3]).slice(0,1).concat(shuf([4,5,6,7]).slice(0,1), shuf([8,9,10,11,12,13,14,15]).slice(0,1)).map(x => x*10);
-  save.run = null; const map = genMap(); save.run = {v:4, seed: sdTmp.seed, sdn: sdTmp.sdn, bk: Math.random(), hidO: hidOrd(sdTmp.seed), mk: mapK, keys:{}, sk: SQSK[sq.id].slice(), asc, sq: sq.id, hope: sqHope(sq, asc) + hasT('e5'), cl:1, cx:0, vou:[], act:0, row:0, col:0, line:{}, heart:0, end:null, map, envs: env, units: Object.assign({}, sq.units), relics:[sq.relic], rl:{}, crew:[], pair:{}, dead:[], due:[], step: mapEnd(map)[1].d - (asc >= 7 ? 1 : 0) + ((sq.pk||{}).step||0) + hasT('e3'), tide:0, cards:{}, wall:6, max, lives:max, shM: SHB, sh: SHB, shell: 40 + 10*hasT('e1') + ts('rsh') + (asc >= 3 ? 20*hasT('e11') : 0) + ((sq.pk||{}).shell||0) + (hidN() > 5 ? 50 : hidN() > 3 ? 30 : 0), kills:0, nodes:0, curse:0, fight:null, form:null, todo:[], pots:['fire'], statue:null, saved: asc >= 12 ? 1 : 0, got:{cry:0,part:0,med:0}, t:0};
-  enterMap(save.run); seedTales(save.run); save.rel[sq.relic] = 1; G.run = save.run; syncCrew(save.run); if (sq.vet) for (const m of save.run.crew){ m.pr = 1; m.xp = 4; } for (let i=0; i<Math.floor(tr('start')/2) + hasT('e7'); i++) save.run.todo.push({k:'card', list:null, title:'战前准备'}); if (hasT('e6')) gainKit(save.run); if (asc >= 3 && hasT('e11')) save.run.vou.push({v: rollVou()}); if (asc >= 6 && hasT('e12')){ const q = rollRelics(6).find(id => !save.run.relics.includes(id)); if (q) takeRelic(q); } opStart(save.run); enterRun();
+  save.run = null; const map = genMap(); save.run = {v:4, seed: sdTmp.seed, sdn: sdTmp.sdn, bk: Math.random(), hidO: hidOrd(sdTmp.seed), mk: mapK, keys:{}, sk: SQSK[sq.id].slice(), asc, sq: sq.id, hope: sqHope(sq, asc) + hasT('e5') + hasT('e18'), cl:1, cx:0, vou:[], act:0, row:0, col:0, line:{}, heart:0, end:null, map, envs: env, units: Object.assign({}, sq.units), relics:[sq.relic], rl:{}, crew:[], pair:{}, dead:[], due:[], step: mapEnd(map)[1].d - (asc >= 7 ? 1 : 0) + ((sq.pk||{}).step||0) + hasT('e3'), tide:0, cards:{}, wall:6, max, lives:max, shM: SHB, sh: SHB, shell: 40 + 10*hasT('e1') + ts('rsh') + (asc >= 3 ? 20*hasT('e11') : 0) + ((sq.pk||{}).shell||0) + (hidN() > 5 ? 50 : hidN() > 3 ? 30 : 0), kills:0, nodes:0, curse:0, fight:null, form:null, todo:[], pots:['fire'], statue:null, saved: asc >= 12 ? 1 : 0, got:{cry:0,part:0,med:0}, t:0};
+  enterMap(save.run); seedTales(save.run); save.rel[sq.relic] = 1; G.run = save.run; syncCrew(save.run); if (sq.vet) for (const m of save.run.crew){ m.pr = 1; m.xp = 4; } for (let i=0; i<Math.floor(tr('start')/2) + hasT('e7'); i++) save.run.todo.push({k:'card', list:null, title:'战前准备'}); if (hasT('e6')) gainKit(save.run); if (asc >= 3 && hasT('e11')) save.run.vou.push({v: rollVou()}); if (hasT('e18')) save.run.vou.push({v: rollVou()}); if (asc >= 6 && hasT('e12')){ const q = rollRelics(6).find(id => !save.run.relics.includes(id)); if (q) takeRelic(q); } opStart(save.run); enterRun();
 }
 function applyRun(){
   setCalc();
@@ -6638,42 +6705,47 @@ const MODES = {
 };
 const RAGS = ['#b0563f','#4f7fa8','#c79a3e','#6f8f56','#8a5f9c','#c7b08a','#577a80'];
 let folks = [];
-function openMode(k){ const M = MODES[k], b = (save.best.md = save.best.md || {})[k];
-  showModal(M.icon + ' ' + M.name, `<div class="tale">${M.d}</div><div class="dim" style="margin:9px 0">${k === 'esc' ? '共十波。点击画面左上方的按钮或按空格键，切换“趴下”和“快跑”。趴下时不容易被僵尸发现。每救回 6 人，防线 +1' : '使用当前的兵种和城墙，僵尸血量随战力调整。每击败一个首领可选择一张强化卡'}</div>${b ? `<div class="big" style="font-size:20px">${k === 'esc' ? `最高救回 ${b} 人` : `最快 ${mmss(b)}`}</div>` : ''}`,
-    [{t:'返回', cls:'sec', f: closeOverlay}, {t:'开始', f: () => startMode(k)}], true); }
+// 营救行动按章开放，每章单独记最好成绩
+const escN = c => (save.best.escC||{})[c] || 0, escBtn = c => { if (c >= CHAPTERS.length) return ''; const ok = save.maxStage >= c*10 + 10, b = escN(c); return `<button class="opb esc${b ? ' dn' : ''}" data-esc="${c}" ${ok ? '' : 'disabled'}><span>${ok ? '🏮' : '🔒'}</span><b>营救行动</b><i>${b ? `最高救回 ${b} 人` : ok ? '还没有记录' : `通关第 ${c + 1} 章`}</i></button>`; };
+function openMode(k, c){ const M = MODES[k], md = save.best.md = save.best.md || {}, b = k === 'esc' ? escN(c) : md[k];
+  showModal(M.icon + ' ' + M.name + (k === 'esc' ? ' · ' + chapOf(c*10).name : ''), `<div class="tale">${M.d}</div><div class="dim" style="margin:9px 0">${k === 'esc' ? '共十波。点击画面左上方的按钮或按空格键，切换“趴下”和“快跑”。趴下时不容易被僵尸发现。每救回 6 人，防线 +1。救回六成以上，会有人留在研发中心' : '使用当前的兵种和城墙，僵尸血量随战力调整。每击败一个首领可选择一张强化卡'}</div>${b ? `<div class="big" style="font-size:20px">${k === 'esc' ? `最高救回 ${b} 人` : `最快 ${mmss(b)}`}</div>` : ''}${k === 'esc' && md.esc > b ? `<div class="dim">所有章节最高 ${md.esc} 人</div>` : ''}`,
+    [{t:'返回', cls:'sec', f: k === 'esc' ? openMap : closeOverlay}, {t:'开始', f: () => startMode(k, c)}], true); }
 const mmss = s => Math.floor(s/60) + ' 分 ' + Math.floor(s%60) + ' 秒';
-function startMode(k){
-  const M = MODES[k], n = clamp(save.maxStage - 1, 5, 58), env = pickOf(CHAPTERS.map((c, i) => i*10).filter(e => e <= Math.max(20, save.maxStage))); G.run = null; G.aff = null; G.endless = false; G.n = n; G.env = env; G.mod = modOf(env); G.special = null; G._m = k; const bs = shuf(BOSSES), waves = [];
+function startMode(k, c){
+  const M = MODES[k], ch = k === 'esc' && c !== undefined, n = clamp(ch ? c*10 + 5 : save.maxStage - 1, 5, 58), env = ch ? c*10 : pickOf(CHAPTERS.map((c, i) => i*10).filter(e => e <= Math.max(20, save.maxStage))); G.run = null; G.aff = null; G.endless = false; G.n = n; G.env = env; G.mod = modOf(env); G.special = null; G._m = k; const bs = shuf(BOSSES), waves = [];
   for (let w=0; w<M.wn; w++){ const c = k === 'esc' ? 13 + Math.round(w*2.4) : 8 + w*2, sp = k === 'esc' ? 13 : 6, q = []; for (let i=0; i<c; i++) q.push({t: sp*i/c + rand(0,.5), type: pickType(n, null, env)}); q.sort((a,b) => a.t - b.t); if (k === 'rush') q.unshift({t: 0, type: bs[w % bs.length]}); else if (w % 5 === 4) q.unshift({t: 1, type: bs[w > 5 ? 1 : 0]}); waves.push(q); }
-  G.waves = waves; G.total = waves.reduce((a,w) => a + w.length, 0); G.mP = 0; resetBattle(); overlayOpen = false; G.mP = Math.max(20, totalDps()); G.es = {in: 0, out: 0, lost: 0, w: -1, t: 0, down: 0}; folks = []; banner(M.icon + ' ' + M.name, k === 'esc' ? '掩护幸存者撤回城内' : '击败全部八个首领', false, 2200); updateTop(); updatePanel(); modeUi();
+  G.waves = waves; G.total = waves.reduce((a,w) => a + w.length, 0); G.mP = 0; resetBattle(); overlayOpen = false; G.escC = c; G.mP = Math.max(20, totalDps()*B.dmg*B.rate); G.es = {in: 0, out: 0, lost: 0, w: -1, t: 0, down: 0}; folks = []; banner(M.icon + ' ' + M.name, k === 'esc' ? '掩护幸存者撤回城内' : '击败全部八个首领', false, 2200); updateTop(); updatePanel(); modeUi();
 }
-const modeHp = () => Math.max(3, (G.mP||60)*(G.mode === 'esc' ? 9.5 + G.wave*1.05 : 8 + G.wave*1.3)/(G.mode === 'esc' ? 13 + G.wave*2.4 : 10 + G.wave*2)*.62);
+const modeHp = () => Math.max(3, (G.mP||60)*(G.mode === 'esc' ? 9.5 + G.wave*1.05 : 8 + G.wave*1.3)/(G.mode === 'esc' ? 13 + G.wave*2.4 : 10 + G.wave*2)*(G.mode === 'esc' ? .62 : 1.5));
 function modeUi(){ let b = $('#whBtn'); if (!b){ b = document.createElement('button'); b.id = 'whBtn'; cv.parentNode.appendChild(b); b.onclick = whistle; } const on = G.mode === 'esc' && G.state === 'play'; b.style.display = on ? '' : 'none'; if (on){ setHtml(b, G.es.down ? '📣 命令：快跑<i>当前：趴下</i>' : '📣 命令：趴下<i>当前：奔跑</i>'); b.classList.toggle('down', !!G.es.down); } }
 function whistle(){ if (G.mode !== 'esc' || G.state !== 'play') return; G.es.down = G.es.down ? 0 : 1; sfx('horn'); const l = folks.filter(p => p.st === 'run'); for (const p of l.slice(0, 3)) texts.push({x: p.x, y: p.y - 30, txt: G.es.down ? '趴下' : '跑', life: .8, col:'#ffe6a8', sz: 13}); modeUi(); }
 document.addEventListener('keydown', e => { if (e.code === 'Space' && G.mode === 'esc' && G.state === 'play' && !overlayOpen){ e.preventDefault(); e.stopPropagation(); whistle(); } }, true);
 function updateMode(dt){
-  if (G.mode !== 'esc') return; const E = G.es, sc = Math.max(1, FIELD_W/520), edge = Math.max(WALL_R + 26, colX(pileN()) + 12);
-  if (E.w !== G.wave && G.waveT > 2.5){ E.w = G.wave; const n = 4 + Math.floor(G.wave*.7); E.out += n; for (let i=0; i<n; i++) folks.push({x: FIELD_W + 8 + i*rand(9,15), y: GROUND + rand(3,15), v: rand(52,62), c: pickOf(RAGS), kid: Math.random() < .25, st:'run', ph: Math.random(), k: 0, bag: Math.random() < .5, w: rand(0,.5)}); banner(`${n} 名幸存者正在撤回`, '', false, 1000); }
+  const esc = G.mode === 'esc', V = G.sv; if (!esc && !V) return; const E = G.es, sc = Math.max(1, FIELD_W/520), edge = Math.max(WALL_R + 26, colX(pileN()) + 12);
+  if (!esc && V.w === G.wave && G.waveT > 2){ V.w = -9; for (let i=0; i<V.n; i++){ const w = newPpl(); folks.push({x: FIELD_W + 8 + i*14, y: GROUND + rand(4,14), v: rand(62,70), c: w.c, kid: false, st:'run', ph: Math.random(), k: 0, bag: Math.random() < .6, w: 0, who: w}); } sfx('horn'); banner(V.n > 1 ? '有两个幸存者跑过来了' : '有幸存者跑过来了', '掩护他们进城', false, 1800); }
+  if (esc && E.w !== G.wave && G.waveT > 2.5){ E.w = G.wave; const n = 4 + Math.floor(G.wave*.7); E.out += n; for (let i=0; i<n; i++) folks.push({x: FIELD_W + 8 + i*rand(9,15), y: GROUND + rand(3,15), v: rand(52,62), c: pickOf(RAGS), kid: Math.random() < .25, st:'run', ph: Math.random(), k: 0, bag: Math.random() < .5, w: rand(0,.5)}); banner(`${n} 名幸存者正在撤回`, '', false, 1000); }
   for (const p of folks){
     if (p.st === 'run'){ p.w -= dt; const down = E.down && p.w <= 0; if (E.down !== p.d0){ p.d0 = E.down; p.w = rand(0, .35); } p.k += ((down ? 1 : 0) - p.k)*Math.min(1, dt*9);
       if (p.k < .4){ p.x -= p.v*(p.kid ? .86 : 1)*sc*dt; p.ph += dt*p.v/19; }
       if (p.x <= edge){ p.st = 'rope'; p.t = 0; p.y0 = p.y; continue; }
-      if (p.x < FIELD_W + 2) for (const z of zombies){ if (z.dead || z.state !== 'walk' || z.hold > .6 || !(Math.abs(z.x - p.x) < 8*z.size + 2) || Math.random() > dt*(p.k > .5 ? .06 : 2.2)) continue; p.st = 'lost'; p.t = 1.1; E.lost++; if (!z.d.boss) z.hold = 1.2; sfx('zhurt', p.x, 1); texts.push({x: p.x, y: p.y - 34, txt: pickOf(['遇难','遇难','遇难']), life: 1.5, col:'#ff9a8a', sz: 13}); break; } }
-    else if (p.st === 'rope'){ p.t += dt/1.1; p.x += (WALL_R + 5 - p.x)*Math.min(1, dt*6); p.y = p.y0 + (wallTopY() - 2 - p.y0)*Math.min(1, p.t); if (p.t >= 1){ p.st = 'in'; E.in++; sfx('coin', p.x); if (E.in % 6 === 0 && G.lives > 0){ G.lives = Math.min(livesMax() + 4, G.lives + 1); texts.push({x: WALL_X + 46, y: wallTopY() - 26, txt:'防线 +1', life: 1.4, col:'#8ff0a4', sz: 13}); } } }
+      if (p.x < FIELD_W + 2) for (const z of zombies){ if (z.dead || z.state !== 'walk' || z.hold > .6 || !(Math.abs(z.x - p.x) < 8*z.size + 2) || Math.random() > dt*(p.k > .5 ? .06 : esc ? 2.2 : .8*Math.min(1, 7/zombies.length)/(1 + G.n/60))) continue; p.st = 'lost'; p.t = 1.1; E.lost++; if (!z.d.boss) z.hold = 1.2; sfx('zhurt', p.x, 1); texts.push({x: p.x, y: p.y - 34, txt: pickOf(['遇难','遇难','遇难']), life: 1.5, col:'#ff9a8a', sz: 13}); break; } }
+    else if (p.st === 'rope'){ p.t += dt/1.1; p.x += (WALL_R + 5 - p.x)*Math.min(1, dt*6); p.y = p.y0 + (wallTopY() - 2 - p.y0)*Math.min(1, p.t); if (p.t >= 1){ p.st = 'in'; E.in++; sfx('coin', p.x); if (p.who) joinPpl(p.who); if (E.in % 6 === 0 && G.lives > 0){ G.lives = Math.min(livesMax() + 4, G.lives + 1); texts.push({x: WALL_X + 46, y: wallTopY() - 26, txt:'防线 +1', life: 1.4, col:'#8ff0a4', sz: 13}); } } }
     else if (p.st === 'lost'){ p.t -= dt; if (p.t <= 0){ p.st = 'gone'; const z = spawnZombie('walker', {x: p.x, y: GROUND + 2}); if (z) z.extra = 1; } } }
   folks = folks.filter(p => p.st !== 'gone' && p.st !== 'in');
 }
-function drawMode(){ if (G.mode !== 'esc') return; const t = G.time; ctx.strokeStyle = '#8a6a42'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(WALL_R + 5, wallTopY() + 2); ctx.lineTo(WALL_R + 5 + Math.sin(t*2), GROUND + 4); ctx.stroke(); ctx.globalCompositeOperation = 'lighter'; glow('255,196,110', WALL_R + 6, wallTopY() - 12, 34 + Math.sin(t*6)*2); ctx.globalCompositeOperation = 'source-over'; ell('#ffdca0', WALL_R + 6, wallTopY() - 12, 3.6, 4.6);
+function drawMode(){ if (G.mode !== 'esc' && !folks.length) return; const t = G.time; ctx.strokeStyle = '#8a6a42'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(WALL_R + 5, wallTopY() + 2); ctx.lineTo(WALL_R + 5 + Math.sin(t*2), GROUND + 4); ctx.stroke(); ctx.globalCompositeOperation = 'lighter'; glow('255,196,110', WALL_R + 6, wallTopY() - 12, 34 + Math.sin(t*6)*2); ctx.globalCompositeOperation = 'source-over'; ell('#ffdca0', WALL_R + 6, wallTopY() - 12, 3.6, 4.6);
   for (const p of folks){ const s = p.kid ? .74 : 1, up = p.st === 'rope', dn = p.st === 'lost' ? 1 : p.k, f = Math.floor((p.ph % 1)*8); ctx.save(); ctx.translate(p.x, p.y); if (!up) ell('rgba(0,0,0,.3)', 0, 0, 7*s + dn*4, 2); ctx.scale(-s, s); if (dn > .02){ ctx.translate(0, -2*dn); ctx.rotate(dn*1.42); }
-    put(spr(['fk', p.c, f, up ? 1 : 0, p.bag ? 1 : 0].join(), PXK, [-12,-32,14,4], () => { const a = Math.sin(f/8*6.283), b = up ? .5 : Math.abs(a); for (const q of [-1,1]){ const k = a*q; lin('#2f2a38', 3, 0,-11, k*4,-6, k*6.4 - (k < 0 ? 1.6 : 0),-1.2 - (k < 0 ? 2.4 : 0)); } if (p.bag){ ctx.fillStyle = '#6a5636'; ctx.beginPath(); ctx.roundRect(-8.4,-21,6,9,2); ctx.fill(); } ctx.fillStyle = p.c; ctx.beginPath(); ctx.roundRect(-3.8,-21.6,8,11.6,3); ctx.fill(); lin(lit(p.c, .8), 2.6, 1,-19, up ? 6 : 4 + a*3, up ? -25 : -14, up ? 7 : 7 + a*2, up ? -29 : -16); ell('#e3b88e', 1.4,-25.4, 3.9); ctx.fillStyle = '#3a2a22'; ctx.beginPath(); ctx.arc(.9,-26.2, 4.1, 2.6, 6.1); ctx.fill(); }));
+    folkPic(p.c, f, up, p.bag);
     ctx.restore(); } }
+function folkPic(col, f, up, bag){ const p = {c: col, bag};
+    put(spr(['fk', p.c, f, up ? 1 : 0, p.bag ? 1 : 0].join(), PXK, [-12,-32,14,4], () => { const a = Math.sin(f/8*6.283), b = up ? .5 : Math.abs(a); for (const q of [-1,1]){ const k = a*q; lin('#2f2a38', 3, 0,-11, k*4,-6, k*6.4 - (k < 0 ? 1.6 : 0),-1.2 - (k < 0 ? 2.4 : 0)); } if (p.bag){ ctx.fillStyle = '#6a5636'; ctx.beginPath(); ctx.roundRect(-8.4,-21,6,9,2); ctx.fill(); } ctx.fillStyle = p.c; ctx.beginPath(); ctx.roundRect(-3.8,-21.6,8,11.6,3); ctx.fill(); lin(lit(p.c, .8), 2.6, 1,-19, up ? 6 : 4 + a*3, up ? -25 : -14, up ? 7 : 7 + a*2, up ? -29 : -16); ell('#e3b88e', 1.4,-25.4, 3.9); ctx.fillStyle = '#3a2a22'; ctx.beginPath(); ctx.arc(.9,-26.2, 4.1, 2.6, 6.1); ctx.fill(); })); }
 function modeEnd(won){
-  const k = G.mode, M = MODES[k], E = G.es, md = save.best.md = save.best.md || {}; G.state = 'over'; sfx(won ? 'win' : 'lose'); modeUi(); let h = '', nw = false;
-  if (k === 'esc'){ nw = E.in > (md.esc||0); md.esc = Math.max(md.esc||0, E.in); const q = E.in/Math.max(1, E.out); gain('med', Math.floor(E.in/12)); gain('cry', Math.floor(E.in/2)); gain('part', Math.floor(E.in/2)); if (won && q >= .8) bump('esc');
-    h = `<div class="big">${E.in}<span style="font-size:15px"> / ${E.out} 人获救</span></div><div class="tale">${!won ? '城墙被攻破，剩下的幸存者没能进来。' : q >= .9 ? '几乎所有人都安全回来了，干得漂亮。' : q >= .6 ? '大部分人都回来了，但还有人在等没回来的家属。' : '回来的人不到六成，准备好的晚饭剩了很多。'}</div>`; }
+  const k = G.mode, M = MODES[k], E = G.es, md = save.best.md = save.best.md || {}; G.state = 'over'; sfx(won ? 'win' : 'lose'); modeUi(); let h = '', nw = false, stay = '';
+  if (k === 'esc'){ const c = G.escC; if (c !== undefined){ nw = E.in > escN(c); save.best.escC = Object.assign({}, save.best.escC, {[c]: Math.max(escN(c), E.in)}); } else nw = E.in > (md.esc||0); md.esc = Math.max(md.esc||0, E.in); const q = E.in/Math.max(1, E.out); if (won && q >= .6) stay = joinPpl(newPpl()); gain('med', Math.floor(E.in/12)); gain('cry', Math.floor(E.in/2)); gain('part', Math.floor(E.in/2)); if (won && q >= .8) bump('esc');
+    h = `<div class="big">${E.in}<span style="font-size:15px"> / ${E.out} 人获救</span></div><div class="tale">${!won ? '城墙被攻破，剩下的幸存者没能进来。' : q >= .9 ? '几乎所有人都安全回来了，干得漂亮。' : q >= .6 ? '大部分人都回来了，但还有人在等没回来的家属。' : '回来的人不到六成，准备好的晚饭剩了很多。'}</div>${stay}`; }
   else { const t = G.t; if (won){ nw = !md.rush || t < md.rush; md.rush = md.rush ? Math.min(md.rush, t) : t; gain('med', 6); gain('cry', 16); gain('part', 16); bump('rush'); } else { gain('cry', G.wave*2); gain('part', G.wave*2); }
     h = `<div class="big" style="font-size:24px">${won ? mmss(t) : `止步于第 ${G.wave+1} 个首领`}</div><div class="tale">${won ? '八个首领全部被击败。{0}说，今晚可以睡个好觉了。'.replace('{0}', '老周') : '歇一会儿，再来一次。'}</div>`; }
-  persist(); showResult(won ? '胜利' : '挑战失败', (nw ? '<div class="unlock">新纪录</div>' : '') + h + gotHtml(), [{t:'重新挑战', f: () => startMode(k)}, {t:'回主页', cls:'sec', f: openCover}]);
+  persist(); showResult(won ? '胜利' : '挑战失败', (nw ? '<div class="unlock">新纪录</div>' : '') + h + gotHtml(), [{t:'重新挑战', f: () => startMode(k, G.escC)}].concat(k === 'esc' ? [{t:'选关', cls:'sec', f: openMap}] : [], [{t:'回主页', cls:'sec', f: openCover}]));
 }
 
 function refreshHome(){
@@ -6681,11 +6753,11 @@ function refreshHome(){
   $('#cvStart').innerHTML = save.maxStage > 0 ? `继续守夜<small>${stageLabel(n)}${save.maxStage > n ? '' : ' · 已通关' + save.maxStage + ' 关'}</small>` : '开始守夜<small>从第一章“郊外”开始</small>';
   $('#cvDiff').innerHTML = diffBar(); bindDiff($('#cvDiff'), () => { refreshHome(); $('#cvTip').textContent = DIFF[save.diff].name + '：' + DIFF[save.diff].tip; tipT = 6; });
   $('#cvRun').innerHTML = md('🗺️', '远征', EK.length + ' 个结局，自选路线', save.run ? `继续第 ${save.run.act+1} 幕` : b.clear ? `已解锁 ${endN0()} 个结局` : '尚未挑战', save.run);
-  $('#cvEsc').innerHTML = md('🏮', '营救行动', '掩护幸存者撤回', (b.md||{}).esc ? `最高救回 ${b.md.esc} 人` : '新模式', !(b.md||{}).esc); $('#cvRush').innerHTML = md('👹', '首领车轮战', '连续挑战八个首领', (b.md||{}).rush ? '最快 ' + mmss(b.md.rush) : '新模式', !(b.md||{}).rush); $('#cvEsc').onclick = () => openMode('esc'); $('#cvRush').onclick = () => openMode('rush');
+  $('#cvRush').innerHTML = md('👹', '首领车轮战', '连续挑战八个首领', (b.md||{}).rush ? '最快 ' + mmss(b.md.rush) : '新模式', !(b.md||{}).rush); $('#cvRush').onclick = () => openMode('rush');
   $('#cvEndless').innerHTML = md('♾️', '无尽', '选择流派，挑战最高波数', save.end ? `继续第 ${save.end.wave+1} 波` : b.eWave ? `最高第 ${b.eWave+1} 波` : SCHOOLS.length + ' 个流派可选', save.end);
   const got = ACHS.filter(a => save.ach[a.id]).length;
-  $('#cvRow').innerHTML = [['cvMap','📍','选关',''],['cvForge','🔨','强化', ['cry','part','med','fort'].some(forgeCan)],['cvTech','🛰️','科技', ttAny()],['cvAch','🏆','成就', claimable()],['cvCodex','📕','图鉴',''],['cvHow','💡','玩法', !save.kills],['cvSet','⚙️','设置','']].map(q => `<button id="${q[0]}"><span>${q[1]}</span>${q[2]}${q[3] ? '<i></i>' : ''}</button>`).join('');
-  $('#cvMap').onclick = openMap; $('#cvForge').onclick = () => openForge(); $('#cvTech').onclick = openTech; $('#cvAch').onclick = () => claimable() ? openTasks() : openAch(); $('#cvCodex').onclick = openCodex; $('#cvHow').onclick = openHow; $('#cvSet').onclick = openSettings;
+  $('#cvRow').innerHTML = [['cvMap','📍','选关',''],['cvForge','🧪','研发', ['cry','part','med','fort'].some(forgeCan) || labTodo()],['cvTech','🛰️','科技', ttAny()],['cvAch','🏆','成就', claimable()],['cvCodex','📕','图鉴',''],['cvHow','💡','玩法', !save.kills],['cvSet','⚙️','设置','']].map(q => `<button id="${q[0]}"><span>${q[1]}</span>${q[2]}${q[3] ? '<i></i>' : ''}</button>`).join('');
+  $('#cvMap').onclick = openMap; $('#cvForge').onclick = () => openLab(); $('#cvTech').onclick = openTech; $('#cvAch').onclick = () => claimable() ? openTasks() : openAch(); $('#cvCodex').onclick = openCodex; $('#cvHow').onclick = openHow; $('#cvSet').onclick = openSettings;
   const t = ACHS.find(a => a.id === save.title); $('#cvTitle').innerHTML = `<span>${t ? t.icon : '🔦'}</span><b>${t ? t.name : '守夜人'}</b><i>成就 ${got}/${ACHS.length}</i>`;
   $('#cvStats').innerHTML = save.kills ? [[fmt(save.kills), '累计击杀'], [save.maxStage, '通关关卡'], [b.eWave ? b.eWave + 1 : 0, '无尽最高波数'], [Object.values(save.star).filter(x => x === 3).length, '三星关卡']].map(q => `<div><b>${q[0]}</b>${q[1]}</div>`).join('') : '<p>新玩家可以先看一下“玩法”说明。</p>';
   $('#cvMute').textContent = save.mute ? '🔇 静音中' : '🔊 声音'; $('#cvFull').style.display = document.fullscreenEnabled ? '' : 'none';
@@ -6704,7 +6776,9 @@ function openHow(){
     ['🌡️','危机','通关后解锁更高的危机等级。每级都会提高僵尸血量，并增加一条规则。科技在远征中的效果随危机等级降低。'],
     ['🌱','种子','每次远征的地图都是随机生成的。输入相同的数字种子，会得到相同的地图、事件和奖励。'],
     ['🛰️','科技树','通关、获得星星和达成成就会获得科研点，科技可以随时重置。'],
-    ['🏮','营救行动','掩护城外的幸存者撤回。附近有僵尸时让他们趴下，安全后再让他们跑。']];
+    ['🧪','研发中心','点击城墙后面的楼进入。招募和升级士兵、强化、改装守夜炮、做研究都在这里。'],
+    ['🏮','营救行动','在“选关”里进入，通关一章开放一处。附近有僵尸时让幸存者趴下，安全后再让他们跑。'],
+    ['🛏️','幸存者','闯关时偶尔会有幸存者跑来。救下的人住进研发中心，可以培养成士兵或科研人员。']];
   if (WIDE) l.push(['⌨️','按键',`1–${SKILLS.length} 释放技能，空格释放大招，Q W E R T 选择工事，Y 升级工事，G 开关自动瞄准，M 静音，F 全屏。`]);
   showModal('玩法说明', l.map(q => `<div class="how"><span>${q[0]}</span><div><b>${q[1]}</b><i>${q[2]}</i></div></div>`).join(''), [{t:'关闭', cls:'sec', f: closeOverlay}, {t:'知道了', f: () => $('#cvStart').click()}], true);
 }
@@ -6880,6 +6954,55 @@ function opStart(r){
   if (r.asc >= 4 && ow('relic')){ const q = rollRelics(5).find(id => !r.relics.includes(id)); if (q) takeRelic(q); }
 }
 const opPts = () => 3*OPS.filter(opDone).length;
+/* =================== 幸存者：闯关时跑来的人，救下来住进研发中心，练成士兵或科研人员 =================== */
+const BEDS = 8, PT = [3,6,12,20,30], PMAX = PT.length;
+const PPN = '阿强 李婶 老高 阿琴 陈姐 小武 阿梅 老孙 小叶 阿彬 梁叔 小敏 阿辉 钟嫂 老唐 小雨 阿泽 魏师傅 阿兰 小郭 老莫 阿芳 小邓 许伯'.split(' ');
+// k：以前的工作更适合哪一行，那一行训练快三成
+const PPJ = [{n:'保安', k:'s'},{n:'屠夫', k:'s'},{n:'快递员', k:'s'},{n:'健身教练', k:'s'},{n:'货车司机', k:'s'},{n:'消防员', k:'s'},{n:'护士', k:'r'},{n:'电工', k:'r'},{n:'中学老师', k:'r'},{n:'药剂师', k:'r'},{n:'修车工', k:'r'},{n:'网吧管理员', k:'r'}];
+const ppl = () => save.ppl || (save.ppl = []), PRN = {s:'士兵', r:'科研人员'}, ppCost = p => 8*(p.lv + 1), ppSec = (p, r) => PT[p.lv]*60*(PPJ[p.j].k === r ? .7 : 1);
+function newPpl(){ const used = ppl().map(p => p.n).concat(folks.filter(f => f.who).map(f => f.who.n)), l = PPN.filter(n => !used.includes(n)); return {id: Date.now().toString(36) + Math.floor(Math.random()*1e4).toString(36), n: pickOf(l), c: pickOf(RAGS), j: Math.floor(Math.random()*PPJ.length), r:'', lv:0, u:'', a:0, b:0}; }
+// 三成的关卡会有人来；连着四关没人，第五关一定有
+function pplRoll(n){
+  if (n < 5) return; save.pplW = (save.pplW||0) + 1; if (Math.random() >= .3 && save.pplW < 5) return; save.pplW = 0;
+  G.sv = {w: 1 + Math.floor(Math.random()*Math.max(1, G.waves.length - 2)), n: Math.random() < .3 ? 2 : 1, got: []}; G.es = {in:0, out:0, lost:0, w:-1, t:0, down:0};
+}
+function joinPpl(p){
+  const full = ppl().length >= BEDS, t = full ? `${p.n}（${PPJ[p.j].n}）去了别的安置点，留下 5 个零件` : `${p.n}（${PPJ[p.j].n}）住进了研发中心`; if (full) gain('part', 5); else ppl().push(p); bump('ppl');
+  if (G.sv) G.sv.got.push(t); persist(); return `<div class="unlock">🏮 ${t}</div>`;
+}
+// 关卡打完还在路上的，算救下来了
+function pplWin(){ if (!G.sv) return; for (const f of folks) if (f.who && (f.st === 'run' || f.st === 'rope')) joinPpl(f.who); folks = []; }
+const pplHtml = () => G.sv ? G.sv.got.map(t => `<div class="unlock">🏮 ${t}</div>`).join('') : '';
+const pplDmg = u => { if (G.run || !save.ppl) return 0; for (const p of save.ppl) if (p.u === u) return .04*p.lv; return 0; };
+const rdHelp = () => Math.min(.45, ppl().reduce((a, p) => a + (p.r === 'r' ? .03*p.lv : 0), 0));
+// 科研人员练到三级能自己带项目，最多两个
+const team = () => SCI.concat(ppl().filter(p => p.r === 'r' && p.lv >= 3).slice(0, 2).map(p => ({id: 'p' + p.id, n: p.n, f:'', t:'能单独带项目', hair:'#4a3a30', coat:'#eef0ee', tie: p.c, need:0, ex:1})));
+function tickPpl(){
+  if (!save.ppl) return; const now = Date.now(); let any = 0;
+  for (const p of save.ppl){ if (!p.b) continue; if (now < p.b){ if (p.a > now + 1000){ const T = p.b - p.a; p.a = now; p.b = now + T; } continue; } p.a = p.b = 0; p.lv++; any = 1; toast('🎓', `${p.n}训练完成`, `${PRN[p.r]} ${p.lv} 级`); sfx('evo'); }
+  if (any){ persist(); updatePanel(); if (labOn){ labTabP(); labTabR(); } }
+}
+function ppTrain(id, r){ const p = ppl().find(q => q.id === id); if (!p || p.b || p.lv >= PMAX) return; const c = ppCost(p); if (!canPay('part', c)) return; if (!save.infMat) save.mat.part -= c; p.r = p.r || r; p.a = Date.now(); p.b = p.a + ppSec(p, p.r)*1000; sfx('buy'); persist(); updateMats(); labTabP(); }
+function ppPick(id){ const p = ppl().find(q => q.id === id); showModal(`${p.n}跟哪个兵种上墙？`, `<div class="dim" style="margin-bottom:8px">该兵种伤害 +${p.lv*4}%，一个兵种只能带一个人</div><div class="ppu">${UNITS.filter(u => save.units[u.id] > 0 && u.rate).map(u => { const o = ppl().find(q => q.u === u.id); return `<button data-u="${u.id}" class="${p.u === u.id ? 'on' : ''}">${soldierSvg(u)}<br>${u.name}<i>${o ? o.n : ''}</i></button>`; }).join('')}</div>`, [{t:'取消', cls:'sec', f: closeOverlay}], true);
+  $('#mBody').querySelectorAll('[data-u]').forEach(b => b.onclick = () => { const o = ppl().find(q => q.u === b.dataset.u); if (o) o.u = ''; p.u = b.dataset.u; sfx('buy'); persist(); updatePanel(); closeOverlay(); labTabP(); }); }
+function ppOut(id){ const p = ppl().find(q => q.id === id); if (lab().job['p' + id]) return toast('🧪', `${p.n}还在做研究`, '做完再送走'); showModal(`送走${p.n}？`, `<div class="dim">${p.n}会去别的安置点，训练等级不保留。</div>`, [{t:'取消', cls:'sec', f: closeOverlay}, {t:'送走', f: () => { save.ppl = ppl().filter(q => q !== p); persist(); updatePanel(); closeOverlay(); labTabP(); }}], true); }
+const ppSvg = c => `<svg width="34" height="40" viewBox="0 0 34 40"><path d="M7 39c0-11 4-16 10-16s10 5 10 16z" fill="${c}"/><circle cx="17" cy="14" r="8" fill="#e3b88e"/><path d="M8.6 14C8 5 13 3 17.5 3S26.5 6 25.4 13c-3-1-5-2.6-6-4.6-2 3-6 5-10.8 5.6z" fill="#3a2a22"/></svg>`;
+function labTabP(){
+  if (!labOn || labTab !== 'p') return; const l = ppl(), btn = (p, r, t) => { const c = ppCost(p); return `<button class="buy${canPay('part', c) ? '' : ' poor'}" data-tr="${p.id}" data-r="${r}">${t}<small>${matSvg('part', 13)}${c}　${Math.ceil(ppSec(p, r)/60)} 分</small></button>`; };
+  const say = (p, J, full) => { let d = p.r === 's' ? (p.lv ? p.u ? `${UNITS.find(u => u.id === p.u).name}伤害 +${p.lv*4}%` : '还没有上岗' : '新兵') : p.r === 'r' ? (p.lv ? `研究用时 -${p.lv*3}%${p.lv >= 3 ? '，能单独带项目' : ''}` : '见习') : `以前是${J.n}，练${PRN[J.k]}快三成`; if (p.r && !full) d += `<br><em>下一级：${p.r === 's' ? `伤害 +${(p.lv+1)*4}%` : `研究用时 -${(p.lv+1)*3}%${p.lv === 2 ? '，能单独带项目' : ''}`}</em>`; return d; };
+  $('#tabP').innerHTML = `<div class="smps"><span>床位<b>${l.length}/${BEDS}</b></span><span>${matSvg('part', 18)}<b>${save.infMat ? '∞' : save.mat.part}</b>零件</span><span>研究用时<b>-${Math.round(rdHelp()*100)}%</b></span></div>` +
+    (l.length ? l.map(p => { const J = PPJ[p.j], full = p.lv >= PMAX;
+      return `<div class="ppc" style="--c:${p.r === 's' ? '#ffb04a' : p.r === 'r' ? '#6fe1f5' : '#3f5a68'}">${ppSvg(p.c)}<div><b>${p.n}<small>${p.r ? `${PRN[p.r]} ${p.lv} 级` : J.n}</small></b><p>${say(p, J, full)}</p></div><div class="ppb">` +
+        (p.b ? `<div class="rdf"><div class="rdp"><i data-a="${p.a}" data-b="${p.b}"></i></div><span class="rdt" data-b="${p.b}"></span></div>` : !p.r ? btn(p, 's', '练士兵') + btn(p, 'r', '做科研') : full ? '<span class="rdt">已满级</span>' : btn(p, p.r, '训练')) +
+        (p.r === 's' && p.lv ? `<button class="lnk" data-as="${p.id}">${p.u ? '换兵种' : '上岗'}</button>` : '') + (p.b ? '' : `<button class="lnk" data-go="${p.id}">送走</button>`) + '</div></div>'; }).join('')
+    : '<div class="dim" style="padding:26px 10px;line-height:1.8">还没有人住进来。<br>第 6 关以后，偶尔会有幸存者往城里跑，掩护他进城就会住到这里。<br>营救行动救回六成以上，也会有人留下。</div>');
+  const q = s => $('#tabP').querySelectorAll(s); q('[data-tr]').forEach(b => b.onclick = () => ppTrain(b.dataset.tr, b.dataset.r)); q('[data-as]').forEach(b => b.onclick = () => ppPick(b.dataset.as)); q('[data-go]').forEach(b => b.onclick = () => ppOut(b.dataset.go)); rdClock(); labInfo();
+}
+// 住在这里的人在屋里走来走去，训练的站着不动
+function drawPpl(t, uw, uh, F, k){
+  const c = ctx, K = WIDE ? 1.55 : 1.2, pk = PXK; ppl().forEach((p, i) => { if (team().some(s => s.id === 'p' + p.id)) return; const s = p.b ? 0 : 1, w = uw*(.2 + i % 3*.07), v = 7 + i*1.7 % 5, q = (t*v + i*53) % (w*2), go = q < w, x = uw*(.08 + i*.115 % .7) + (s ? (go ? q : w*2 - q) : 0), y = F + uh*(.05 + i % 3*.035);
+    c.save(); c.translate(x, y); ell('rgba(0,0,0,.3)', 0,0, 7*K, 2*K); c.scale(go ? K : -K, K); PXK = k*K; folkPic(p.c, s ? Math.floor((t*v/14 % 1)*8) : 0, false, false); if (p.b && p.r === 's'){ const a = Math.sin(t*5 + i)*3; lin('#aeb8c6', 1.6, 2,-20 + a, 12,-20 + a); ell('#4a5360', 2,-20 + a, 1.5, 3); ell('#4a5360', 12,-20 + a, 1.5, 3); } else if (p.b) box('#f2efe4', 5,-17, 5, 6); c.restore(); }); PXK = pk;
+}
 /* =================== 任务 =================== */
 function taskList(){
   const t = [];
@@ -7061,7 +7184,7 @@ $('#autoBtn').onclick = () => { save.auto = !save.auto; persist(); updatePanel()
 $('#navTask').onclick = openTasks;
 $('#navCodex').onclick = openCodex;
 $('#navSpeed').onclick = () => { save.speed = save.speed === 1 ? 2 : save.speed === 2 ? 3 : 1; persist(); updateTop(); };
-$('#navForge').onclick = () => openForge();
+$('#navForge').onclick = () => openLab();
 $('#navNext').onclick = () => { save.autoNext = !save.autoNext; persist(); updateTop(); banner(save.autoNext ? '自动下一关：开' : '自动下一关：关', '', false, 900); };
 // 实际算一遍开和关各是多少血，直接写给玩家看
 function matchTip(){
@@ -7180,7 +7303,7 @@ let last = performance.now(), uiT = 0, saveT = 0;
 function frame(now){
   const dt = Math.min(0.05, (now - last)/1000); last = now;
   // 打开任务/图鉴/选关/设置时暂停战斗
-  if (coverOpen){ tickRd(); frameCover(dt); requestAnimationFrame(frame); return; }
+  if (coverOpen){ if (labOn) frameLab(dt); else { tickRd(); frameCover(dt); } requestAnimationFrame(frame); return; }
   if (!(S > 0) || !(FIELD_W > 0)){ camera(true); requestAnimationFrame(frame); return; }
   if (G.slowmo > 0) G.slowmo -= dt;
   if (!overlayOpen) ageBlood(dt);
