@@ -379,6 +379,11 @@ button:focus-visible{outline:2px solid #ffd65a;outline-offset:1px}
 .bank{display:flex;align-items:center;gap:9px;padding:9px 11px;border:1px solid #4a4030;border-radius:12px;background:#1f1b16;margin:8px 0 10px}.bank .bi{font-size:24px}.bank div{flex:1;min-width:0}.bank b{font-size:14px;color:#ffe3a6}.bank em{font-style:normal;color:var(--lamp);font-size:17px;margin-left:4px}.bank i{display:block;font-style:normal;font-size:12px;line-height:1.45;color:#b8bfcc}.bank .bt{color:#8f98aa}.bank button{flex:none;padding:8px 10px;border-radius:9px;border:1px solid #6b5a38;background:#2d2619;color:#ffe3a6;font-size:13px}.bank button:disabled{opacity:.4}
 @media(max-width:560px){.sqg{gap:5px}.sqb b{font-size:11px}.sqb .sico{width:30px;height:30px}.bank .bi{display:none}.bank button{padding:8px 7px;font-size:12px}}
 .rhead{display:flex!important;flex-wrap:wrap;gap:5px}.rhead>span{flex:1 1 auto;min-width:0;white-space:nowrap;padding-left:8px;padding-right:8px}.sqd,.bank,.hopeb{text-align:left}
+#lives{gap:5px}#lives u{text-decoration:none}.lb{position:relative;display:block;width:74px;height:17px;border-radius:5px;overflow:hidden;background:#0c1018;border:1px solid #46506a}.lb i{position:absolute;left:0;top:0;bottom:0;transition:width .25s}.lb em{position:relative;display:block;text-align:center;font-style:normal;font-size:11px;line-height:16px;color:#fff;font-variant-numeric:tabular-nums}.sb{width:62px}.sb i{background:#2f78c4}.sb.no{opacity:.55}.hb i{background:#2f9a55}#lives.low .hb i{background:#c8402f}.wide .lb{width:112px;height:22px}.wide .lb em{font-size:13px;line-height:21px}.wide .sb{width:92px}.wide #mats{right:236px!important}
+.nd.tower,.nd.garage{background:radial-gradient(circle at 50% 30%,#1f6670,#0f2429)!important;border-color:#4fc0c9!important}.nd.nest{background:radial-gradient(circle at 50% 30%,#4c5a22,#1a1f0e)!important;border-color:#a9c24a!important}
+#lives{flex-direction:column;justify-content:center;align-items:flex-end;gap:2px}.wide #lives{flex-direction:row;justify-content:flex-start;align-items:center;gap:5px}#lives .lb{width:72px;height:13px}#lives .lb em{font-size:10px;line-height:12px}.wide #lives .lb{width:112px;height:22px}.wide #lives .sb{width:92px}.wide #lives .lb em{font-size:13px;line-height:21px}
+.nd.pass{background:radial-gradient(circle at 50% 30%,#3a4a7c,#141a2e)!important;border-color:#8fa6ff!important}.nd.zn::before{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px dashed #c06adf;opacity:.85;pointer-events:none}.zb span b{color:#e2a6f5}.rmap path.ps{stroke:#8fa6ff!important;opacity:.7}#lives .lb{height:12px}#lives .lb em{line-height:11px}.wide #lives .lb{height:22px}.wide #lives .lb em{line-height:21px}
+#hp{height:30px}#lives .lb{flex:none;height:13px}#lives .lb em{line-height:13px}.wide #hp{height:28px}.wide #lives .lb{height:22px}.wide #lives .lb em{line-height:21px}
 </style>
 </head>
 <body>
@@ -699,7 +704,11 @@ const SK_MAX = 5, SK_COST = [3,7,13,20,29], GEAR_COST = [12,26,46,72,106];
 const techCost = (t, lv) => t.c*(lv+1);
 const skCd = sk => (sk.id === 'frost' && hasR('beer') ? .5 : 1)*sk.cd - (sk.id === 'quake' ? 3*sl('quake') : sk.id === 'rally' ? 5*sl('rally') : 0);
 const skDur = sk => sk.dur + (sk.dur ? sl(sk.id) : 0);
-const livesMax = () => G.run ? G.run.max : LIVES + tl('life') + 2*hasT('c1') + 2*hasT('c8') + (G.endless ? G.xl : 0);
+const SHB = 3;
+function wound(n){ const a = Math.min(G.sh||0, n); G.sh = (G.sh||0) - a; n -= a; G.lives = Math.max(0, G.lives - n); G.hitT = .3; return a && n ? `护盾 -${a}，防线 -${n}` : a ? '护盾 -' + a : '防线 -' + n; }
+// 战斗里的恢复：先补防线；远征以外的模式，防线满了再补护盾
+function mend(n){ const a = Math.max(0, Math.min(n, livesMax() - G.lives)); G.lives += a; if (!G.run) G.sh = Math.min(G.shM, (G.sh||0) + n - a); }
+const livesMax = () => G.run ? G.run.max : LIVES - 3 + tl('life') + 2*hasT('c1') + 2*hasT('c8') + (G.endless ? G.xl : 0);
 const canPay = (k, c) => save.infMat || save.mat[k] >= c;
 function gain(k, n){ save.mat[k] += n; G.got[k] += n; }
 
@@ -1075,7 +1084,7 @@ function gunShot(gx, gy){
 }
 function openCrate(){
   const q = Math.random(), t = ['废料 +35']; addScrap(35); bump('cr'); boom(crate.x, crate.y, 44, eff()*.8, {echo: 1});
-  if (G.endless && q < .5){ G.ug = Math.min(1, G.ug + .34); t.push('大招 +1/3'); } else if (q < .75){ for (const k in G.cd) G.cd[k] = 0; t.push('技能全部就绪'); } else { G.lives = Math.min(livesMax(), G.lives + 1); t.push('防线 +1'); }
+  if (G.endless && q < .5){ G.ug = Math.min(1, G.ug + .34); t.push('大招 +1/3'); } else if (q < .75){ for (const k in G.cd) G.cd[k] = 0; t.push('技能全部就绪'); } else { mend(1); t.push('防线 +1'); }
   texts.push({x: crate.x, y: crate.y - 18, txt: t.join('　'), life: 1.8, col:'#ffd65a', sz: 14}); crate = null; updateForts0();
 }
 /* ---- 画 ---- */
@@ -1119,7 +1128,7 @@ function updateForts0(){ const s = $('#scrap'); if (!s || !G.forts) return; s.in
 function resetBattle(){
   G.mode = G._m || null; G._m = null; folks = []; { const b = $('#whBtn'); if (b) b.style.display = 'none'; }
   G.wave = -1; G.queue = []; G.gap = 1.6; G.waveT = 0; G.rush = 1; G.killed = 0; G.earned = 0; G.t = 0; G.cardFor = -1; G.cards = {}; G.mineT = 0; G.oilT = 0;
-  G.lives = G.run ? G.run.lives : livesMax(); G.got = {cry:0, part:0, med:0}; G.pre = 0; G.endT = 0; G.lostT = 0; G.owe = 0; G.hold = 0; G.slowmo = 0; gibs=[]; ghosts=[]; drops=[]; vaults=[]; blood=[]; lens=[]; later=[]; allies=[]; G.sn = 0; G.scT = 0; G.scA = 0; G.rain = 0; G.skn = 0; G.wl = 0; G.harv = false; G.fl = null; G.kb = 0; G.mir = 0; G.kpu = 0; G.kba = 0; kc.n = 0; kc.t = 0; keepBlood(); resetForts();
+  G.lives = G.run ? G.run.lives : livesMax(); G.shM = G.run ? G.run.shM : SHB; G.sh = G.run ? G.run.sh : SHB; G.leak = 0; G.got = {cry:0, part:0, med:0}; G.pre = 0; G.endT = 0; G.lostT = 0; G.owe = 0; G.hold = 0; G.slowmo = 0; gibs=[]; ghosts=[]; drops=[]; vaults=[]; blood=[]; lens=[]; later=[]; allies=[]; G.sn = 0; G.scT = 0; G.scA = 0; G.rain = 0; G.skn = 0; G.wl = 0; G.harv = false; G.fl = null; G.kb = 0; G.mir = 0; G.kpu = 0; G.kba = 0; kc.n = 0; kc.t = 0; keepBlood(); resetForts();
   G.pile = 0; G.rageT = 0; G.frostT = 0; G.powT = 0; G.state = 'play'; B = newBuf(); G.free = (hasR('sand') ? 2 : 0) + tkN('c9'); G.arm = 0; G.armT = 0; G.stT = 0; G.raT = 0; G.wiT = 0; G.kp = 0; G.kv = 0;
   zombies=[]; shots=[]; parts=[]; tracers=[]; bolts=[]; texts=[]; planes=[]; cols=[]; colH=[]; corpses=[]; pools=[]; fighters=[]; resetPz(); bait = null; G.rainT = 0; G.burnT = 0; G.ed = null; G.edB = null; G.edPh = 0; G.cast = null; G.castOk = 0; G.folk = 0; G.bellT = 0; resetTech(); resetRelic(); G.md1 = G.md2 = G.mdN = G.enT = 0;
   if (G.run){ G.cards = Object.assign({}, G.run.cards); applyRun(); }
@@ -1162,7 +1171,7 @@ const CARDS = [
   {id:'rate',  icon:'🎞️', name:'长弹链',     r:0, max:5, desc:'全体射速 +15%', f:() => B.rate *= 1.15},
   {id:'range', icon:'🔭', name:'望远镜',     r:0, max:2, desc:'全体射程 +25%', f:() => B.range *= 1.25},
   {id:'climb', icon:'🧴', name:'抹油的墙',   r:0, max:3, desc:'僵尸攀爬速度 -30%', f:() => B.climb *= .7},
-  {id:'heal',  icon:'🧱', name:'抢修防线',   r:0, max:9, desc:'恢复 3 点防线', ok:() => !G.run && G.lives < livesMax(), once:() => G.lives = Math.min(livesMax(), G.lives + 3), f:() => {}},
+  {id:'heal',  icon:'🧱', name:'抢修防线',   r:0, max:9, desc:'恢复 3 点防线', ok:() => !G.run && (G.lives < livesMax() || G.sh < G.shM), once:() => mend(3), f:() => {}},
   {id:'rot',   icon:'🪰', name:'食腐苍蝇',   r:0, max:2, desc:'尸块腐烂速度翻倍', f:() => B.rot *= 2},
   {id:'stun',  icon:'🛡️', name:'防毒面具',   r:0, max:1, desc:'士兵眩晕时间 -70%', f:() => B.stun = .3},
   {id:'coin',  icon:'💰', name:'赏金令',     r:0, max:3, desc:'本局金币 +50%', ok:() => !save.inf && !G.run, f:() => B.coin *= 1.5},
@@ -1385,13 +1394,15 @@ function stormHit(n, k){
   if (l.length) sfx('zap', l[0].x);
   for (let i=0; i<n && Math.floor(i*step) < l.length; i++){ const z = l[Math.floor(i*step)]; if (z.dead) continue; bolts.push({pts: [[z.x + rand(-30,30), wallTopY() - 90], [z.x, midY(z)]], life: .2, kind:'elec'}); srcZone = -1; if (awake('bolt', 3) && !z.d.boss) z.hold = 1; hurt(z, eff()*k, true, 'elec'); }
 }
-function airRaid(k){ const dr = []; for (let x = WALL_R + 40; x < FIELD_W; x += 48*HK) dr.push(x + rand(-10,10)); planes.push({x: -60, y: wallTopY() - 45, vx: 420, drops: dr, dmg: eff()*.7*k}); }
+function airRaid(k){ const dr = [], st = 44*Math.min(1.4, HK); for (let x = WALL_R + 14; x < FIELD_W + st/2; x += st) dr.push(x); planes.push({x: -60, y: wallTopY() - 45, vx: 420, drops: dr, st: st/2 + 13, hit: new Set(), dmg: eff()*.85*k}); }
+const skyY = x => Math.min(GROUND, surf(x) || GROUND) - 8;
+function bombAt(pl, x){ const y = skyY(x); srcZone = -1; boom(x + rand(-6,6), y, 46, pl.dmg, {strip: pl.st, hit: pl.hit}); G.shake = .25; for (let q = y + 44, i = 1; q < GROUND - 14; q += 44, i++) later.push({t: i*.06, f:() => { if (parts.length < 430) for (let j=0; j<6; j++) parts.push({x: x + rand(-12,12), y: q, vx: rand(-90,90), vy: rand(-110,20), g: 120, life: rand(.25,.5), col: Math.random()<.5?'#ffcf5a':'#ff7a2a', r: rand(2,5), grow: 6, add: true}); parts.push({ring: true, x, y: q, r: 4, R: 40, life: .22, max: .22}); }}); }
 function boom(x, y, r, dmg, opt){
-  opt = opt || {}; sfx(opt.ice ? 'ice' : 'boom', x, r); if (B.echo && !opt.ice && !opt.echo && Math.random() < .35) later.push({t: .16, f:() => boom(x + rand(-8,8), y, r, dmg*.8, Object.assign({}, opt, {echo: 1}))}); let fl = opt.fling || 0;
+  opt = opt || {}; sfx(opt.ice ? 'ice' : 'boom', x, r); if (B.echo && !opt.ice && !opt.echo && Math.random() < .35) later.push({t: .16, f:() => boom(x + rand(-8,8), y, r, dmg*.8, Object.assign({}, opt, {echo: 1, hit: null}))}); let fl = opt.fling || 0;
   for (const c of corpses) if (Math.hypot(c.x - x, c.y - 4 - y) < r) c.t -= opt.clear ? 99 : fl ? 5 : opt.ice ? 0 : TUNE.corBoom;
   for (const z of zombies.slice()){
-    if (z.dead || Math.hypot(z.x - x, (midY(z) - y)) > r + 7*z.size) continue;
-    hurt(z, dmg, true, opt.ice ? 'ice' : 'boom'); if (opt.burn && !z.dead){ z.burnT = 4; z.burnD = Math.max(z.burnD, opt.burn); }
+    if (z.dead || (opt.strip ? Math.abs(z.x - x) > opt.strip || (opt.hit && opt.hit.has(z)) : Math.hypot(z.x - x, (midY(z) - y)) > r + 7*z.size)) continue;
+    if (opt.hit) opt.hit.add(z); hurt(z, dmg, true, opt.ice ? 'ice' : 'boom'); if (opt.burn && !z.dead){ z.burnT = 4; z.burnD = Math.max(z.burnD, opt.burn); }
     if (fl > 0 && !z.dead && !z.d.boss && (z.state === 'climb' || (z.state === 'pile' && z.lvl + z.d.bulk >= colH[z.col]))){ fl--; fling(z, 1); }
   }
   if (opt.ice){ if (parts.length < 420) for (let i=0;i<7;i++) parts.push({x, y, vx: rand(-110,110), vy: rand(-110,20), g: 260, life: rand(.3,.6), col: Math.random()<.5 ? '#d6f3ff' : '#8fd0ee', r: rand(1,2.6)}); return; }
@@ -1649,12 +1660,14 @@ function dropFx(k, n, x, y){ for (let i=0; i<n && drops.length < 30; i++) drops.
 
 /* =================== 尸堆 =================== */
 const colX = c => WALL_R + 6 + c*COL;
+// 尸堆的外沿：从墙根数起，连着空两列以上就算断开
+function pileN(){ let n = 0, gap = 0; for (let c=0; c<cols.length; c++){ if (colH[c] >= 2 || cols[c].some(z => !z.corpse && !z.dead)){ n = c+1; gap = 0; } else if (++gap > 2) break; } return n; }
 function joinPile(z){
   // 就近踩上去；附近都太高、又没到堆边，就先在外圈等着（否则队尾会被一路推到屏幕外）
-  const at = clamp(Math.round((z.x - colX(0))/COL), 0, cols.length);
-  let c = at; while (c < cols.length && colH[c] > CLIMB - 2) c++;
+  const pn = pileN(), at = clamp(Math.round((z.x - colX(0))/COL), 0, pn);
+  let c = at; while (c < pn && colH[c] > CLIMB - 2) c++;
   if (c - at > 3) return false;
-  if (c === cols.length){ cols.push([]); colH.push(0); }
+  while (cols.length <= c){ cols.push([]); colH.push(0); }
   z.state = 'pile'; z.col = c; z.lvl = colH[c]; z.climbT = .05;
   cols[c].push(z); colH[c] += z.d.bulk;
   return true;
@@ -1696,6 +1709,8 @@ function updatePile(dt, slow){
     cols[c] = a; colH[c] = h;
   }
   while (cols.length && !cols[cols.length-1].length){ cols.pop(); colH.pop(); }
+  // 和墙根断开的：下来继续往前走
+  for (let c = pileN(); c<cols.length; c++) if (cols[c].some(z => !z.corpse)){ for (const z of cols[c]) if (!z.corpse){ z.state = 'walk'; z.lvl = 0; z.col = 0; z.climbT = 0; } cols[c] = cols[c].filter(z => z.corpse); colH[c] = cols[c].reduce((a, z) => a + z.d.bulk, 0); }
   const wh = wallH(), slk = awake('ice', 3) ? .25 : .5;
   // 每列最上面那只：平地/下坡直接往里挤，前面高一截就踩着同伴往上爬
   for (let c=0; c<cols.length; c++){
@@ -1718,14 +1733,14 @@ function updatePile(dt, slow){
 }
 function breach(z){
   if (z.dead) return;
-  z.dead = true; sfx('breach'); if (!z.extra) G.killed++;
+  z.dead = true; sfx('breach'); G.leak = (G.leak||0) + 1; if (!z.extra) G.killed++;
   if (vaults.length < 14) vaults.push({z: copyZ(z), t: 0, x: z.x, y: z.state === 'fly' ? z.y + 8 : wallTopY() + 4});
-  if (!z.d.boss && TK.dome > 0){ texts.push({x: WALL_X + 46, y: wallTopY() - 24, txt:'护盾抵挡', life: 1.2, col:'#8fffc0', sz: 13}); return; }
+  if (!z.d.boss && TK.dome > 0){ texts.push({x: WALL_X + 46, y: wallTopY() - 24, txt:'穹顶抵挡', life: 1.2, col:'#8fffc0', sz: 13}); return; }
   if (!z.d.boss && (G.free > 0 || G.arm > 0)){ const a = G.free <= 0; if (a){ G.arm--; G.armT = 0; } else G.free--; texts.push({x: WALL_X + 46, y: wallTopY() - 24, txt: a ? '护甲抵挡' : '已抵挡', life: 1.2, col:'#9fd4ff', sz: 13}); return; }
   if (G.endless && G.harv && !z.d.boss) return;
   if (B.armor) G.armT = 0; G.wl = 1;
-  G.lives = Math.max(0, G.lives - z.d.life); G.hitT = .3; G.shake = Math.max(G.shake, .2);
-  texts.push({x: WALL_X + 46, y: wallTopY() - 24, txt: '翻墙！防线 -' + z.d.life, life: 1.3, col:'#ff6a5a', sz: 13});
+  const s0 = G.lives, wt = wound(z.d.life); G.shake = Math.max(G.shake, .2);
+  texts.push({x: WALL_X + 46, y: wallTopY() - 24, txt: '翻墙！' + wt, life: 1.3, col: G.lives < s0 ? '#ff6a5a' : '#8fc8ff', sz: 13});
 }
 function stunSoldiers(n, sec, low){
   const list = soldiers.filter(s => s.stun <= 0 && !(s.zn === 2 && hasR('root'))); if (!list.length) return;
@@ -1761,7 +1776,7 @@ function updateZombies(dt){
       if (z.type === 'digger' && !z.dug && z.x < FIELD_W - 16){ z.dug = 1; z.state = 'dig'; dirt(z.x, 10); break; }
       if (z.type === 'hurler' && (z.thr||0) < 3 && z.x <= WALL_R + Math.max(170, (FIELD_W - WALL_R)*.55)){ z.state = 'throw'; z.climbT = 1.2; break; }
       if (z.type === 'climber'){ if (z.x <= WALL_R + 5){ z.x = WALL_R + 5; z.state = 'climb'; } break; }
-      const edge = colX(cols.length);
+      const edge = colX(pileN());
       if (z.x <= edge && z.d.human){ z.x = edge + 8; break; }
       if (z.x <= edge){
         if (z.type === 'bomber'){ z.dead = true; if (!z.extra) G.killed++; boom(z.x, z.y-8, 36, z.maxHp*1.2); stunSoldiers(3, 4, true); G.shake = .2;
@@ -1937,7 +1952,7 @@ function update(dt){
 
   for (const pl of planes){
     pl.x += pl.vx*dt;
-    while (pl.drops.length && pl.x >= pl.drops[0]){ const x = pl.drops.shift(); boom(x, GROUND - 8, 46, pl.dmg); G.shake = .25; }
+    while (pl.drops.length && pl.x >= pl.drops[0]){ bombAt(pl, pl.drops.shift()); }
     if (pl.x > FIELD_W + 80) pl.done = true;
   }
   planes = planes.filter(p => !p.done);
@@ -1960,7 +1975,7 @@ function win(){
   if (!G.run && pzOn() && G.n >= 20 && !G.nzN) bump('quiet');
   const n = G.n, bonus = Math.round(zCoin(n)*8) * (save.dbl ? 2 : 1);
   save.coins += bonus; G.earned += bonus;
-  const st = G.lives >= livesMax() ? 3 : G.lives >= livesMax()*.6 ? 2 : 1;
+  const st = G.lives >= livesMax() && G.sh >= G.shM ? 3 : G.lives + G.sh >= (livesMax() + G.shM)*.6 ? 2 : 1;
   gain('med', Math.max(0, st - (save.star[n] || 0))); gain('part', Math.ceil((2 + Math.floor(n/12))*dif().rw)); gain('cry', Math.ceil((1 + Math.floor(n/15))*dif().rw)); save.dw[n] = Math.max(save.dw[n]||0, save.diff);
   save.star[n] = Math.max(save.star[n] || 0, st);
   const before = save.maxStage;
@@ -1974,7 +1989,7 @@ function win(){
   }
   updatePanel();
   G.nextT = unl.length ? 3.6 : 1.8;
-  showResult('胜利', `<div>${stageLabel(n)} 通关</div><div class="st3">${'★'.repeat(st)}<span>${'★'.repeat(3-st)}</span></div><div class="big"><span class="coin"></span>+${fmt(G.earned)}</div><div class="dim">防线还剩 ${G.lives}/${livesMax()}${st<3?'，一只都不放过可得三星':''}</div>` + gotHtml() +
+  showResult('胜利', `<div>${stageLabel(n)} 通关</div><div class="st3">${'★'.repeat(st)}<span>${'★'.repeat(3-st)}</span></div><div class="big"><span class="coin"></span>+${fmt(G.earned)}</div><div class="dim">防线 ${G.lives}/${livesMax()}，护盾 ${G.sh}/${G.shM}${st<3?'，一只都不放过可得三星':''}</div>` + gotHtml() +
     unl.map(t => `<div class="unlock">🎉 ${t}</div>`).join('') + (save.autoNext ? '<div class="dim" style="margin-top:6px">即将进入下一关…</div>' : ''),
     [{t:'下一关', f: () => startLevel(n + 1)}, {t:'重新挑战', cls:'sec', f: () => startLevel(n)}]);
 }
@@ -2753,7 +2768,7 @@ function specialTick(z){
 // 新状态：地下走、趴着、抡胳膊扔、被扔出去
 function moveExtra(z, sp, dt, slow){
   switch (z.state){
-  case 'dig': z.phase += dt*8; z.x -= z.speed*1.25*sp*dt; z.y = z.gy; if (Math.random() < dt*6) dirt(z.x, 1); if (z.x <= colX(cols.length) + 14) surface(z, 1); return;
+  case 'dig': z.phase += dt*8; z.x -= z.speed*1.25*sp*dt; z.y = z.gy; if (Math.random() < dt*6) dirt(z.x, 1); if (z.x <= colX(pileN()) + 14) surface(z, 1); return;
   case 'down': z.downT -= dt*Math.min(1, slow); if (z.downT <= 0){ z.hp = z.maxHp*[.7,.5,.35][z.rise-1]; z.state = 'walk'; z.land = .45; z.burnT = 0; if (texts.length < 14) texts.push({x: z.x, y: z.y - 34*z.size, txt:'复活', life: .9, col:'#8dffc0', sz: 12}); } return;
   case 'throw': z.climbT -= dt*sp; if (z.climbT <= 0){ z.climbT = 2.4; z.thr = (z.thr||0) + 1; const m = spawnZombie('mini', {x: z.x - 10*z.size, y: z.y - 24*z.size}), T = 1.5, tx = WALL_R - 22, ty = wallTopY() - 4; m.state = 'toss'; m.tt = T; m.vx = (tx - m.x)/T; m.vy = (ty - m.y)/T - .5*330*T; sfx('gren', z.x); if (z.thr >= 3) z.state = 'walk'; } return;
   case 'toss': { const d = dt*Math.max(.35, Math.min(1, slow)); z.vy += 330*d; z.x += z.vx*d; z.y += z.vy*d; z.phase += dt*9; z.tt -= d; if (z.tt <= 0) breach(z); return; }
@@ -2767,13 +2782,13 @@ function buildFighters(want){
 }
 const uDmg = u => unitDmg(u, uLv(u))*B.dmg*dynMul()*(cmdOn ? 1 + .04*gl('cmd') : 1)*(u.out ? (1 + .5*(G.cards.warr||0))*(1 + .1*tl('war') + .2*tk('d4') + (hasR('whet') ? .4 : 0)) : 1);
 function updateFighters(dt, rate){
-  const edge = colX(cols.length) + 10, sc = Math.max(1, FIELD_W/420), lim = WALL_R + (FIELD_W - WALL_R)*.72, md = hasU('medic') ? 1.8 : 1;
+  const edge = colX(pileN()) + 10, sc = Math.max(1, FIELD_W/420), lim = WALL_R + (FIELD_W - WALL_R)*.72, md = hasU('medic') ? 1.8 : 1;
   for (const f of fighters){ const u = f.u, g = u.id === 'guard', reach = g ? 17 : 26;
     if (f.st === 'ko'){ f.t -= dt*md*(1 + .5*(G.cards.warr||0)); if (f.t <= 0) Object.assign(f, {st:'drop', x: WALL_R + 12, y: wallTopY() - 4, vy: -70, hp: 1, m:'idle'}); continue; }
     if (f.st === 'drop'){ f.vy += 420*dt; f.y += f.vy*dt; f.x += 46*dt; f.dir = 1; if (f.y >= f.gy){ f.y = f.gy; f.st = 'up'; dirt(f.x, 5); } continue; }
     f.cd -= dt; if (f.m === 'hit'){ f.ph += dt*5; if (f.ph >= 1){ f.m = 'idle'; f.ph = 0; } }
     let b = null, bd = 1e9, n = 0, held = 0;
-    for (const z of zombies){ if (z.dead || !canAim(z) || z.state === 'pile' && z.col < cols.length - 1 || z.state === 'climb' || z.state === 'fly' || z.state === 'toss' || z.state === 'fling' || z.x > lim + 40) continue; const dx = Math.abs(z.x - f.x);
+    for (const z of zombies){ if (z.dead || !canAim(z) || z.state === 'pile' && z.col < pileN() - 1 || z.state === 'climb' || z.state === 'fly' || z.state === 'toss' || z.state === 'fling' || z.x > lim + 40) continue; const dx = Math.abs(z.x - f.x);
       if (dx < 17){ n += z.d.boss ? 4 : z.d.bulk; if (!z.d.boss && held < (g ? 5 : 2) && z.state === 'walk'){ held++; z.hold = Math.max(z.hold||0, .18); } } const q = dx + (z.x < f.x ? -12 : 0) - (z.d.boss ? 8 : 0); if (z.x >= edge - 22 && q + (z.state === 'pile' ? 60 : 0) < bd){ bd = q + (z.state === 'pile' ? 60 : 0); b = z; } }
     if (n) f.hp -= dt*Math.min(n, 10)*(g ? .026 : .05)/(1 + .2*gl('guard')*(g ? 1 : .5))/(1 + .5*(G.cards.warr||0))/(1 + .1*tl('war') + .2*tk('d4') + .3*tk('c11')); else if (!f.bit) f.hp = Math.min(1, f.hp + dt*.08*md);
     // 被咬：不包扎就一直掉血，倒下后会站起来变成僵尸
@@ -2786,7 +2801,7 @@ function updateFighters(dt, rate){
     if (tx !== null && Math.abs(tx - f.x) > 5 && f.m !== 'hit'){ const v = (g ? 60 : 125)*sc*dt; f.x += clamp(tx - f.x, -v, v); if (!b) f.dir = Math.sign(tx - f.x) || 1; f.m = 'walk'; f.ph = (f.ph + dt*(g ? 1.9 : 2.6)) % 1; }
     else if (f.m === 'walk'){ f.m = 'idle'; f.ph = 0; if (!b) f.dir = 1; }
     if (b && Math.abs(b.x - f.x) <= reach && f.cd <= 0){ f.cd = 1/(u.rate*Math.min(5, rate)*(G.run && f.mr || 1)); f.m = 'hit'; f.ph = 0; sfx(u.id, f.x); if (u.id === 'saw') for (let i=0; i<3 && parts.length < 430; i++) parts.push({x: f.x + f.dir*18, y: f.y - 12, vx: f.dir*rand(20,120), vy: rand(-110,-10), g: 300, life: rand(.2,.45), col: i ? '#ffcf5a' : '#fff', r: rand(.8,1.6), add: true}); srcZone = -1; const over = rate > 5 ? rate/5 : 1, D = uDmg(u)*over*(G.run ? mateK(f, b)*[1,1.2,1.45][bondOf('war')]*(1 + rsum('war')/100) : 1); f.dd = (f.dd||0) + D; let k = 0; const mx = g ? 2 : u.id === 'saw' ? 3 + gl('saw') : 4 + gl('blade');
-      for (const z of zombies.slice()){ if (k >= mx) break; if (z.dead || z.state === 'pile' && z.col < cols.length - 1 || z.state === 'fly' || z.state === 'climb' || Math.abs(z.x - f.x) > reach + 9 || (z.x - f.x)*f.dir < -6) continue; k++; hurt(z, D, k < 3, 'blade'); if (g && !z.dead && !z.d.boss && z.state === 'walk'){ z.x += 7; z.hold = Math.max(z.hold||0, .5); } if (z.dead) bump('war'); } }
+      for (const z of zombies.slice()){ if (k >= mx) break; if (z.dead || z.state === 'pile' && z.col < pileN() - 1 || z.state === 'fly' || z.state === 'climb' || Math.abs(z.x - f.x) > reach + 9 || (z.x - f.x)*f.dir < -6) continue; k++; hurt(z, D, k < 3, 'blade'); if (g && !z.dead && !z.d.boss && z.state === 'walk'){ z.x += 7; z.hold = Math.max(z.hold||0, .5); } if (z.dead) bump('war'); } }
     f.x = clamp(f.x, Math.max(edge - 2, WALL_R + 12), lim + 20);
   }
 }
@@ -2829,7 +2844,7 @@ function drawOrb(r, x, y){ const c = r.el ? ELS[r.el][1] : '#a8f04a', q = c.slic
 function supTick(dt){
   if (hasU('medic')){ const lv = uLv(UNITS.find(u => u.id === 'medic')), k = (1 + .08*gl('medic'))*(proU('medic') ? 1.5 : 1); G.md1 = (G.md1||0) + dt*k; G.md2 = (G.md2||0) + dt*k;
     if (G.md1 > 3){ const s = soldiers.find(q => q.stun > 0); if (s){ s.stun = 0; G.md1 = 0; texts.push({x: s.x, y: s.y - 24, txt:'醒醒！', life: .7, col:'#8ff0a4', sz: 11}); } }
-    const cap = G.endless ? 1e9 : G.run ? 1 : 3; if (G.md2 > Math.max(10, 24 - lv*.1)){ if (G.lives < livesMax() && G.lives > 0 && (G.mdN||0) < cap){ G.md2 = 0; G.mdN = (G.mdN||0) + 1; G.lives++; texts.push({x: WALL_X + 46, y: wallTopY() - 24, txt:'治疗完成，防线 +1', life: 1.2, col:'#8ff0a4', sz: 13}); } } }
+    const cap = G.endless ? 1e9 : G.run ? 1 : 3; if (G.md2 > Math.max(10, 24 - lv*.1)){ if ((G.lives < livesMax() || !G.run && G.sh < G.shM) && G.lives > 0 && (G.mdN||0) < cap){ G.md2 = 0; G.mdN = (G.mdN||0) + 1; mend(1); texts.push({x: WALL_X + 46, y: wallTopY() - 24, txt:'治疗完成，防线 +1', life: 1.2, col:'#8ff0a4', sz: 13}); } } }
   if (hasU('eng')){ G.enT = (G.enT||0) + dt; if (G.enT > 3){ G.enT = 0; addScrap(1.4); } G.forts.forEach(o => { if (!o) return; if (o.off > 0) o.off -= dt*.5; if (o.id === 'gate'){ if (o.down > 0) o.down -= dt*.6; else o.hp = Math.min(gateHp(o), o.hp + dt*(1 + o.lv*.4)); } }); }
 }
 const engK = () => hasU('eng') ? 1.25 + .04*gl('eng') + .15*proU('eng') : 1;
@@ -2903,13 +2918,13 @@ function skill2(id, sk){
     l.forEach((z, i) => later.push({t: i*.07, f:() => { if (z.dead) return; bolts.push({pts: [[z.x + rand(-34,34), Math.max(-OY/S, GROUND - 330)], [z.x + rand(-8,8), midY(z) - 60], [z.x, midY(z)]], life: .28, kind:'elec'}); sfx('zap', z.x); if (!z.d.boss) z.hold = Math.max(z.hold||0, .5); hurt(z, eff()*.8, true, 'elec'); }})); }
   if (id === 'rain'){ G.rainT = skDur(sk); G.rnT = 0; banner('下雨了', '潮湿的僵尸会减速，受到雷和冰攻击时触发元素反应', false, 1200); }
   if (id === 'burn'){ G.burnT = skDur(sk); G.bnT = 0; banner('火墙！', '同时清除墙边的尸块', false, 1000); }
-  if (id === 'rally'){ for (const f of fighters){ if (f.st === 'ko') f.t = 0; f.hp = 1; f.bit = 0; } for (const s of soldiers) s.stun = 0; if (G.lives > 0) G.lives = Math.min(livesMax(), G.lives + 1); G.rageT = Math.max(G.rageT, 3); banner('重整旗鼓', '近战兵全部复活，防线 +1', false, 1200); }
+  if (id === 'rally'){ for (const f of fighters){ if (f.st === 'ko') f.t = 0; f.hp = 1; f.bit = 0; } for (const s of soldiers) s.stun = 0; if (G.lives > 0) mend(1); G.rageT = Math.max(G.rageT, 3); banner('重整旗鼓', '近战兵全部复活，防线 +1', false, 1200); }
   if (id === 'bait'){ bait = {x: crowdX(), t: 7}; banner('收音机启动', '吸引附近僵尸，7 秒后爆炸', false, 1300); }
 }
 function updateSk2(dt){
   const E = eff();
   if (G.rainT > 0){ G.rainT -= dt; if ((G.rnT -= dt) <= 0){ G.rnT = .5; srcZone = -1; for (const z of zombies.slice()) if (!z.dead && z.x < FIELD_W + 4 && z.state !== 'dig' && z.state !== 'down') hurt(z, E*.02, false, 'water'); } }
-  if (G.burnT > 0){ G.burnT -= dt; const R = Math.max(WALL_R + 84, colX(cols.length) + 26); if ((G.bnT -= dt) <= 0){ G.bnT = .4; srcZone = -1; for (const z of zombies.slice()) if (!z.dead && z.x < R && z.y > GROUND - 90 && z.state !== 'fly' && z.state !== 'dig'){ z.burnT = 2.5; z.burnD = Math.max(z.burnD, E*.07); hurt(z, E*.04, false, 'fire'); } for (const c of corpses) if (c.y > GROUND - 90) c.t -= 2.6; }
+  if (G.burnT > 0){ G.burnT -= dt; const R = Math.max(WALL_R + 84, colX(pileN()) + 26); if ((G.bnT -= dt) <= 0){ G.bnT = .4; srcZone = -1; for (const z of zombies.slice()) if (!z.dead && z.x < R && z.y > GROUND - 90 && z.state !== 'fly' && z.state !== 'dig'){ z.burnT = 2.5; z.burnD = Math.max(z.burnD, E*.07); hurt(z, E*.04, false, 'fire'); } for (const c of corpses) if (c.y > GROUND - 90) c.t -= 2.6; }
     if (parts.length < 460) for (let i=0; i<3; i++) parts.push({x: rand(WALL_R, R), y: GROUND + rand(-4,8), vx: rand(-12,12), vy: rand(-150,-60), g: 20, life: rand(.35,.7), col: i ? '#ff8a2a' : '#ffe08a', r: rand(2.5,5.5), grow: 4, add: true}); }
   if (bait){ bait.t -= dt; pull(bait.x, 210, dt); if (bait.t <= 0){ const x = bait.x; bait = null; srcZone = -1; boom(x, GROUND - 8, 84, E*.7*(1 + .2*sl('bait')), {echo: 1}); G.shake = Math.max(G.shake, .35); } }
 }
@@ -3008,7 +3023,7 @@ function rewind(){
 }
 function updateTech(dt){
   const E = eff()*tkK(), E0 = eff(), live = zombies.length > 0;
-  if (G.wave > TK.wave){ TK.wave = G.wave; if (hasT('c2') && !G.run && G.lives > 0) G.lives = Math.min(livesMax(), G.lives + 1); if (hasT('d9')) addScrap(10*tkK()); }
+  if (G.wave > TK.wave){ TK.wave = G.wave; if (hasT('c2') && !G.run && G.lives > 0) mend(1); if (hasT('d9')) addScrap(10*tkK()); }
   updateTech2(dt, E, live);
   if (hasT('a7') && live && (TK.sat -= dt*tkK()) <= 0){ TK.sat = hasT('a11') ? 17 : 25; sweep = {x: WALL_R + 6, hit: new Set()}; banner('🛰️ 天基激光', '', false, 900); sfx('boss'); }
   if (sweep){ sweep.x += (FIELD_W - WALL_R)/1.7*dt; srcZone = -1; for (const z of zombies.slice()) if (!z.dead && !sweep.hit.has(z) && z.x <= sweep.x && z.x > sweep.x - 60){ sweep.hit.add(z); z.seen = 4; if (z.state === 'dig') surface(z, 1); hurt(z, E0*.9*(z.d.boss ? 2.4 : 1), true, 'beam'); }
@@ -3022,7 +3037,7 @@ function updateTech(dt){
   const top = wallTopY();
   for (const d of drones){ const bx = WALL_R + (FIELD_W - WALL_R)*(.14 + .17*d.i) + Math.sin(G.time*.7 + d.i*2)*26, by = Math.max(-OY/S + 60, Math.min(top - 24, GROUND - 120)) + d.i*12 + Math.sin(G.time*1.9 + d.i)*6; d.x += (bx - d.x)*Math.min(1, dt*2); d.y += (by - d.y)*Math.min(1, dt*3); d.cd -= dt;
     if (d.cd <= 0){ let b = null, bd = 190; for (const z of zombies) if (!z.dead && canAim(z) && z.x < FIELD_W + 2){ const q = Math.hypot(z.x - d.x, midY(z) - d.y) - (z.state === 'fly' ? 80 : 0); if (q < bd){ bd = q; b = z; } } d.cd = b ? .45 : .2; if (b){ d.a = Math.atan2(midY(b) - d.y, b.x - d.x); srcZone = -1; if (tracers.length < 90) tracers.push({x1: d.x, y1: d.y + 2, x2: b.x, y2: midY(b), life: .08, col:'130,235,255', w: 1.4}); hurt(b, E*.05, false, 'beam'); } } }
-  const edge = colX(cols.length) + 14, lim = WALL_R + (FIELD_W - WALL_R)*.62;
+  const edge = colX(pileN()) + 14, lim = WALL_R + (FIELD_W - WALL_R)*.62;
   for (const d of dogs){ let b = null, bd = 1e9; for (const z of zombies) if (!z.dead && z.state === 'walk' && canAim(z) && z.x < lim && z.x > edge - 10){ const q = Math.abs(z.x - d.x) + (z.d.boss ? 60 : 0); if (q < bd){ bd = q; b = z; } }
     const go = b ? b.x : edge + 30 + d.i*22, dx = go - d.x; d.cd -= dt; d.run = Math.abs(dx) > (b ? 11 : 4); if (d.run){ d.dir = Math.sign(dx); d.x += clamp(dx, -170*dt, 170*dt); d.ph += dt*16; }
     else if (b && d.cd <= 0){ d.cd = .6; d.bite = .18; d.dir = Math.sign(dx) || 1; srcZone = -1; if (!b.d.boss) b.hold = Math.max(b.hold||0, G.run ? .24*tkK() : .3); hurt(b, E*.11, true, 'blade'); } if (d.bite > 0) d.bite -= dt; d.x = Math.max(edge - 4, d.x); }
@@ -3031,7 +3046,7 @@ function updateTech(dt){
 }
 function updateTech2(dt, E, live){ const E0 = eff();
   if (hasT('a12')){ if (live && (TK.rod -= dt*tkK()) <= 0){ TK.rod = 35; banner('☄️ 轨道轰炸', '', false, 900); sfx('horn'); for (let i=0; i<3; i++) rods.push({t: .5 + i*.55, x: 0, y: 0, go: 0}); }
-    for (const r of rods){ r.t -= dt; if (!r.go){ if (r.t <= 0){ r.go = 1; r.x = crowdX() + rand(-8,8); r.y = -OY/S - 60; } continue; } r.y += 1500*dt; if (r.y >= GROUND - 6){ r.dead = 1; srcZone = -1; boom(r.x, GROUND - 8, 66, E0*.85, {echo: 1, fling: 4}); dirt(r.x, 12); G.shake = Math.max(G.shake, .4); } } rods = rods.filter(r => !r.dead); }
+    for (const r of rods){ r.t -= dt; if (!r.go){ if (r.t <= 0){ r.go = 1; r.x = crowdX() + rand(-8,8); r.y = -OY/S - 60; } continue; } r.y += 1500*dt; if (r.y >= skyY(r.x)){ r.dead = 1; srcZone = -1; boom(r.x, skyY(r.x), 66, E0*.85, {echo: 1, fling: 4}); dirt(r.x, 12); G.shake = Math.max(G.shake, .4); } } rods = rods.filter(r => !r.dead); }
   if (hasT('b10') && live && (TK.sta -= dt) <= 0){ TK.sta = 3; srcZone = -1; const l = shuf(zombies.filter(z => !z.dead && canAim(z) && z.x < FIELD_W)).slice(0, 3); for (const z of l){ if (bolts.length < 40) bolts.push({pts: [[z.x + rand(-14,14), midY(z) - 46], [z.x + rand(-5,5), midY(z) - 22], [z.x, midY(z)]], life: .16, kind:'elec'}); hurt(z, E*.06, false, 'elec'); } }
   if (hasT('b11') && live && (TK.ln2 -= dt) <= 0){ TK.ln2 = 20; sfx('ice', FIELD_W*.6); for (const z of zombies) if (!z.dead && z.x < FIELD_W + 4) z.slowT = Math.max(z.slowT, 4*tkK()); for (let i=0; i<26 && parts.length < 440; i++) parts.push({x: rand(WALL_R, FIELD_W), y: GROUND - rand(0,14), vx: rand(-20,20), vy: rand(-14,-2), g: 0, life: rand(1,2.2), col:'#cfeaff', r: rand(5,9), grow: 7, alpha: .22}); }
   if (hasT('b12')){ if (!vort && live && (TK.vor -= dt*tkK()) <= 0){ TK.vor = 35; vort = {x: crowdX(), t: 5, k: 0, n: 0}; banner('🌀 元素奇点', '', false, 900); sfx('boss'); }
@@ -3451,7 +3466,7 @@ function updateTop(){
   const wp = wallH(), r = clamp(G.pile/wp, 0, 1);
   const hf = $('#hpFill'); hf.style.width = (r*100) + '%'; hf.style.background = r > .75 ? '#c8342a' : r > .45 ? '#c07a24' : '#4a7a55';
   $('#hpTxt').textContent = `尸堆 ${(r*2.5*(wallL()+1)).toFixed(1)} / ${meters(wallL())} 米`;
-  setHtml($('#lives'), `${G.arm > 0 ? '🦺' + G.arm + ' ' : ''}防线 <b>${G.lives}</b>/${livesMax()}`); $('#lives').classList.toggle('low', G.lives <= 4);
+  const lm = livesMax(), sm = G.shM||0, sn = G.sh||0; setHtml($('#lives'), `${G.arm > 0 ? '<u>🦺' + G.arm + '</u>' : ''}<span class="lb sb${sn ? '' : ' no'}"><i style="width:${sm ? Math.min(1, sn/sm)*100 : 0}%"></i><em>护盾 ${sn}/${sm}</em></span><span class="lb hb"><i style="width:${Math.min(1, G.lives/lm)*100}%"></i><em>防线 ${G.lives}/${lm}</em></span>`); $('#lives').classList.toggle('low', G.lives <= Math.max(2, lm*.35));
   $('#spdTxt').textContent = '速度 ×' + save.speed; $('#navSpeed').classList.toggle('on', save.speed > 1);
   $('#navNext').classList.toggle('on', save.autoNext); updateUlt();
 }
@@ -3677,7 +3692,7 @@ function addAlly(z, big, force){
   const cap = awake('ally', 1) ? 16 : 9, n = allies.filter(a => !a.big).length; if (!force && !big && n >= cap || allies.length > 34) return;
   const d = Object.assign({}, ZT[big ? 'giant' : 'walker'], {skin:'#7fd6ff', shirt:'#28507a', pants:'#1c2f4a', boss: 0});
   const life = (awake('ally', 1) ? 20 : 13)*(big ? 1.4 : 1), size = big ? 1.9 : rand(.95, 1.1);
-  allies.push({big, t: life, cd: rand(0,.3), z: {type:'walker', d, x: Math.max(z.x, colX(cols.length) + 4), y: GROUND + rand(-3, 14), hp: 1, maxHp: 1, size, phase: rand(0,6), flash: 0, state:'walk', shield: 0, maxShield: 0, lean: 0, slowT: 0, burnT: 0, shirt:'#28507a', lvl: 0, jx: 0, jy: 0}});
+  allies.push({big, t: life, cd: rand(0,.3), z: {type:'walker', d, x: Math.max(z.x, colX(pileN()) + 4), y: GROUND + rand(-3, 14), hp: 1, maxHp: 1, size, phase: rand(0,6), flash: 0, state:'walk', shield: 0, maxShield: 0, lean: 0, slowT: 0, burnT: 0, shirt:'#28507a', lvl: 0, jx: 0, jy: 0}});
   bump('al'); parts.push({ring: true, x: z.x, y: GROUND - 6, r: 4, R: big ? 60 : 26, life: .4, max: .4, col:'111,208,255'});
 }
 function updateAllies(dt){
@@ -3724,25 +3739,25 @@ function beginEndless(o){
   G.sch = o.sch; G.hard = !!o.hard; G.slv = o.lv || 1; G.sxp = o.xp || 0; G.heat = o.heat || 0; G.heatHi = o.hi || 0; G.xl = 0; G.falls = o.falls || 0; G.ug = o.ug || 0; G.stk = o.stk || 0; G.cw = o.cw || 0; G.fs = 0; G.t0 = o.t || 0; schCalc();
   save.best.last = o.sch; resetBattle(); if (o.forts){ G.forts = o.forts.map(f => f && Object.assign({}, f)); G.scrap = o.scrap; }
   if (o.wave){ G.cards = Object.assign({}, o.cards); for (const c of CARDS) for (let i=0; i<(G.cards[c.id]||0); i++) c.f();
-    G.wave = o.wave - 1; G.cardFor = G.wave; G.killed = G.total = o.kills || 0; G.lives = Math.min(livesMax(), o.lives || livesMax()); G.got = Object.assign(G.got, o.got); G.pre = 9; rebuildSoldiers(); updateCards(); }
+    G.wave = o.wave - 1; G.cardFor = G.wave; G.killed = G.total = o.kills || 0; G.lives = Math.min(livesMax(), o.lives || livesMax()); G.sh = o.sh === undefined ? SHB : o.sh; G.got = Object.assign(G.got, o.got); G.pre = 9; rebuildSoldiers(); updateCards(); }
   const s = schOf(o.sch); banner(s.icon + ' ' + s.name + (G.hard ? ' · 一命' : ''), o.wave ? '继续上次进度，从第' + (o.wave+1) + ' 波开始' : s.t[0], false, 2600);
   G.E = eff(); updateTop(); updatePanel(); persist();
 }
-function saveEndless(){ save.end = {sch: G.sch, hard: G.hard, lv: G.slv, xp: G.sxp, wave: G.wave, heat: G.heat, hi: G.heatHi, falls: G.falls, ug: G.ug, stk: G.stk, cw: G.cw, forts: G.forts, scrap: G.scrap, cards: Object.assign({}, G.cards), kills: G.killed, lives: G.lives, got: Object.assign({}, G.got), t: G.t0 + G.t};
+function saveEndless(){ save.end = {sch: G.sch, hard: G.hard, lv: G.slv, xp: G.sxp, wave: G.wave, heat: G.heat, hi: G.heatHi, falls: G.falls, ug: G.ug, stk: G.stk, cw: G.cw, forts: G.forts, scrap: G.scrap, cards: Object.assign({}, G.cards), kills: G.killed, lives: G.lives, sh: G.sh, got: Object.assign({}, G.got), t: G.t0 + G.t};
   const b = save.best; b.eWave = Math.max(b.eWave||0, G.wave); b.heat = Math.max(b.heat||0, G.heat); (b.sch = b.sch || {})[G.sch] = Math.max(b.sch[G.sch]||0, G.wave); if (G.hard) b.wave = Math.max(b.wave, G.wave); b.kills = Math.max(b.kills, G.killed); persist(); }
 // 每波开始前结算上一波：没丢防线，狂潮就涨；碾压涨两级
 function heatUp(){
-  if (G.hard){ G.heat = Math.min(999, Math.round(G.wave + G.wave*G.wave/22)); if (G.wave === 21) banner('夜深了', '从本波起，僵尸血量逐波提高', true, 2600); if (!G.wl && G.wave) G.lives = Math.min(livesMax(), G.lives + 1); G.cw++; G.heatHi = G.heat; return; }
+  if (G.hard){ G.heat = Math.min(999, Math.round(G.wave + G.wave*G.wave/22)); if (G.wave === 21) banner('夜深了', '从本波起，僵尸血量逐波提高', true, 2600); if (!G.wl && G.wave) mend(1); G.cw++; G.heatHi = G.heat; return; }
   if (G.wave === 0) return; const fast = !zombies.length && G.waveT < 9.5;
   if (G.harv){ topSt('harv', G.hk); if (G.hk > 0) texts.push({x: FIELD_W*.55, y: wallTopY(), txt: '收割 ' + G.hk + ' 只！', life: 1.8, col:'#ffd65a', sz: 18}); }
   // 连着碾压，狂潮越涨越快，直到僵尸重新叠得起来
   G.fs = G.wl ? 0 : fast ? Math.min(12, G.fs + 1) : Math.floor(G.fs/2);
-  if (!G.wl){ G.heat = Math.min(999, G.heat + 1 + G.fs); G.lives = Math.min(livesMax(), G.lives + 1); }
+  if (!G.wl){ G.heat = Math.min(999, G.heat + 1 + G.fs); mend(1); }
   G.cw++; topSt('clean', G.cw); G.heatHi = Math.max(G.heatHi, G.heat);
 }
 // 墙破了：不结束，一口气清场，狂潮退几级，士兵狂暴
 function wallFall(){
-  G.falls++; bump('fall'); G.cw = 0; const dn = Math.max(4, Math.round(G.heat*.06)); G.heat = Math.max(0, G.heat - dn); G.fs = 0; G.lives = livesMax(); G.endT = 0; sfx('quake'); G.wl = 1; G.queue = []; G.gap = 3.5; G.shake = .8; G.slowmo = 1; flash('255,120,60', 1);
+  G.falls++; bump('fall'); G.cw = 0; const dn = Math.max(4, Math.round(G.heat*.06)); G.heat = Math.max(0, G.heat - dn); G.fs = 0; G.lives = livesMax(); G.sh = G.shM; G.endT = 0; sfx('quake'); G.wl = 1; G.queue = []; G.gap = 3.5; G.shake = .8; G.slowmo = 1; flash('255,120,60', 1);
   banner('城墙已夺回！', `狂潮等级 -${dn}，全体射速翻倍 10 秒`, true, 3000);
   for (const z of zombies) later.push({t: .15 + Math.max(0, z.x - WALL_R)/420, f:() => { if (!z.dead) killZ(z, Math.random() < .8 ? 'boom' : 'beam', z.maxHp*3); }});
   for (let i=0; i<6; i++) parts.push({ring: true, x: WALL_R, y: GROUND - 20, r: 4, R: 120 + i*90, life: .4 + i*.12, max: .4 + i*.12, col:'255,170,90'});
@@ -3864,17 +3879,17 @@ const squadN = () => Object.values(G.run.units).reduce((a,b) => a + b, 0);
 /* ---- 路线图 ---- */
 // 回到远征（新开一局、关掉页面再回来都走这里）
 function enterRun(){
-  const r = G.run = save.run; if (!r) return openSquad(); r.line = r.line || {}; r.heart = r.heart || 0; if (!(r.v >= 3)){ r.v = 3; r.keys = r.keys || {}; for (const [k, x] of [['rl',{}],['pair',{}],['dead',[]],['due',[]],['crew',[]],['tide',0]]) if (r[k] === undefined) r[k] = x; r.sk = r.sk || ['rage','air','frost','quake']; r.step = r.map.length; if (r.act < 3){ r.map = genMap(); r.step = r.map.length; r.row = -1; r.col = 0; r.fight = null; r.todo = []; seedTales(r); toast('🗺️', '远征地图已更新', '将从当前幕的起点继续，队伍和物品已保留'); } } if (r.hope === undefined) Object.assign(r, {hope: 4 + 4*r.act, cl: 1 + 3*r.act, cx: 0, vou: []}); syncCrew(r);
+  const r = G.run = save.run; if (!r) return openSquad(); r.line = r.line || {}; r.heart = r.heart || 0; if (!(r.v >= 3)){ r.v = 3; r.keys = r.keys || {}; for (const [k, x] of [['rl',{}],['pair',{}],['dead',[]],['due',[]],['crew',[]],['tide',0]]) if (r[k] === undefined) r[k] = x; r.sk = r.sk || ['rage','air','frost','quake']; r.step = r.map.length; if (r.act < 3){ r.map = genMap(); r.step = r.map.length; r.row = -1; r.col = 0; r.fight = null; r.todo = []; seedTales(r); toast('🗺️', '远征地图已更新', '将从当前幕的起点继续，队伍和物品已保留'); } } if (r.hope === undefined) Object.assign(r, {hope: 4 + 4*r.act, cl: 1 + 3*r.act, cx: 0, vou: []}); if (r.shM === undefined){ r.shM = SHB; r.sh = SHB; } syncCrew(r);
   G.endless = false; G.special = null; G.env = r.envs[r.act]; G.mod = modOf(G.env); G.n = 0; G.waves = []; G.total = 0; G.aff = null;
   resetBattle(); G.state = 'rest'; persist(); updateTop(); updatePanel();
   runNext();
 }
 function stepDone(){ G.run.todo.shift(); runNext(); }
-function syncRun(){ drawPots(); G.cards = Object.assign({}, G.run.cards); G.lives = G.run.lives; B = newBuf(); applyRun(); G.rageT = 0; rebuildSoldiers(); updateCards(); updatePanel(); updateTop(); }
+function syncRun(){ drawPots(); G.cards = Object.assign({}, G.run.cards); G.lives = G.run.lives; G.sh = G.run.sh; G.shM = G.run.shM; B = newBuf(); applyRun(); G.rageT = 0; rebuildSoldiers(); updateCards(); updatePanel(); updateTop(); }
 /* ---- 战斗 ---- */
 const ACTL = r => [['giant','bull'],['mother','golem','twin','stitch'],['tyrant','lich','frost','nest'],['golem']][r.act]; const ACTB = r => { if (r.bk === undefined) r.bk = Math.random(); const l = ACTL(r); return l[Math.floor((r.bk*7.13 + r.act*.37) % 1*l.length)]; };
 let ERL = .3;   // 普通精英掉遗物的概率
-const RT = {hp:72, g:1.325, cnt:31, cg:4.2, boss:26, elite:1.12, act:[.47,.54,2.4,12], bk:[.36,.71,6.2,13]};
+const RT = {hp:76, g:1.325, cnt:31, cg:4.2, boss:26, elite:1.12, act:[.47,.54,2.4,12], bk:[.36,.71,6.2,13]};
 // 每局一次：防线见底时预备队顶上，震塌尸堆，补回 3 点
 function runEnd(won){
   const r = save.run; let a4 = ''; if (!won && r.act === 3 && r.end0){ won = true; a4 = '<div class="dim">没能击败井心。前三幕已通关，仍按胜利结算</div>'; r.end = r.end0 === 'brick' ? 'dawn' : r.end0; } const ek = won ? r.end || 'dawn' : null; if (ek === 'heart'){ if (r.end0) (save.ends = save.ends || {})[r.end0] = (save.ends[r.end0]||0) + 1; bump('heart'); } if (ek){ const nw = !(save.ends = save.ends || {})[ek]; save.ends[ek] = (save.ends[ek]||0) + 1; r.nwE = nw; (save.endLog = save.endLog || {})[ek] = tripOf(r); } else save.fell = [r.act + 1, Math.max(1, r.row + 1)];
@@ -3906,10 +3921,12 @@ function rollShop(){ const r = G.run, k = ((r.heart||0) >= 3 ? .85 : (r.heart||0
   for (const id of rollRelics(1)) out.push({k:'r:' + id, cost: P(150)});
   if (r.sk && Math.random() < .6){ const q = pickOf(skList(r)); if (q) out.push({k:'s:' + q.id, cost: P(75)}); }
   for (const p of shuf(POTS).slice(0, 2)) out.push({k:'p:' + p.id, cost: P(26)});
-  out.push({k:'food', cost: P(20)}, {k:'heal', cost: P(35)}, {k:'wall', cost: P(48)}); return out;
+  out.push({k:'food', cost: P(20)}, {k:'heal', cost: P(35)}, {k:'wall', cost: P(48)}, {k:'shd', cost: P(28)}, {k:'t:' + pickOf(Object.keys(KITS)), cost: P(32)}); return out;
 }
 function shopItem(s){ const r = G.run; let it;
   if (s.k === 'heal') it = {r:0, icon:'🧱', name:'恢复防线', tag:'服务', desc:'防线 +4', take: () => r.lives = Math.min(r.max, r.lives + 4)};
+  else if (s.k.startsWith('t:')){ const q = KITS[s.k.slice(2)]; it = {r:1, icon: q.i, name: q.n, tag:'赶路道具', desc: q.d, full: (r.kit||[]).length >= KMAX, take: () => gainKit(r, s.k.slice(2))}; }
+  else if (s.k === 'shd') it = {r:0, icon:'🛡️', name:'修补护盾', tag:'服务', desc:'护盾补满', take: () => r.sh = r.shM};
   else if (s.k === 'hope') it = {r:1, icon:'🌅', name:'希望', tag:'服务', desc:'希望 +2', take: () => r.hope += 2};
   else if (s.k.startsWith('v:')){ const v = s.k.slice(2); it = {r: v === 'high' ? 2 : 0, icon: VOU[v][0], name: VOU[v][1], tag:'', desc: vouDesc(v), take: () => r.todo.splice(1, 0, {k:'rec', v})}; }
   else if (s.k === 'food') it = {r:0, icon:'🥾', name:'干粮', tag:'服务', desc:'步数 +3', take: () => addStep(r, 3)};
@@ -4031,8 +4048,8 @@ POTS.push(
   {id:'tar',   icon:'🛢️', name:'沥青桶',     desc:'所有僵尸减速 50%，持续 10 秒', f:() => { for (const z of zombies) if (!z.dead) z.slowT = Math.max(z.slowT, 10); }},
 );
 function relMul(){ const r = G.run, h = r.heart||0; let m = 1; if (hasR('ledger')) m *= setOn('gold', 3) ? 1 + Math.min(1.5, Math.floor(r.shell/50)*.15) : 1 + Math.min(.3, Math.floor(r.shell/50)*.05); m *= setMul(); if (hasR('diary')) m *= 1 + .05*(r.nev||0); if (hasR('light') && h > 0) m *= 1 + .05*h; if (hasR('list') && h < 0) m *= 1 - .08*h; if (hasR('both')) m *= G.t < 20 ? 2 : .9; return m; }
-function resetRelic(){ G.clk = 0; G.lv0 = G.lives; if (!G.run) return; if (hasR('blue')) G.scrap += 25; if (hasR('jack')){ const [id, i] = G.plan[3]; if (!G.forts[i]) G.forts[i] = {id, lv: 2, t: 0, hp: 0, down: 0}; } }
-function relTick(){ if (hasR('nail') && G.lives < G.lv0) G.rageT = Math.max(G.rageT, 4); G.lv0 = G.lives; if (hasR('alarm') && !G.clk && G.t > 40){ G.clk = 1; G.frostT = Math.max(G.frostT, 4); sfx('bell'); banner('⏰ 闹钟响起，僵尸已冰冻', '', false, 900); } }
+function resetRelic(){ G.clk = 0; G.lv0 = G.lives + G.sh; if (!G.run) return; if (hasR('blue')) G.scrap += 25; if (hasR('jack')){ const [id, i] = G.plan[3]; if (!G.forts[i]) G.forts[i] = {id, lv: 2, t: 0, hp: 0, down: 0}; } }
+function relTick(){ if (hasR('nail') && G.lives + G.sh < G.lv0) G.rageT = Math.max(G.rageT, 4); G.lv0 = G.lives + G.sh; if (hasR('alarm') && !G.clk && G.t > 40){ G.clk = 1; G.frostT = Math.max(G.frostT, 4); sfx('bell'); banner('⏰ 闹钟响起，僵尸已冰冻', '', false, 900); } }
 function catSave(){ const r = G.run; if (!hasR('cat') || (r.cat||0) >= 3) return false; r.cat = (r.cat||0) + 1; G.lives = 1; G.endT = 0; quakeAll(zHpNow(G.n)*.6); banner('🐈 墙上的猫保住了防线', r.cat < 3 ? '剩余次数' + (3 - r.cat) + ' 回' : '次数已用完', true, 1800); persist(); return true; }
 
 const mem = r => r.mem = r.mem || {}, met = (r, k, n) => mem(r)[k] && r.nodes + 1 - r.mem[k] >= (n||2), note = (r, k) => mem(r)[k] = r.nodes + 1;
@@ -4289,6 +4306,49 @@ const relicBar = () => `<div class="rbar">${G.run && G.run.statue ? `<span class
 function stepForge(s){ const r = G.run, l = upList(); if (!l.length) return stepDone(); const lf = s.n || 1;
   showModal(s.melt ? '选择要拆解的遗物' : '选择要锻造的遗物', `<div class="dim" style="margin-bottom:7px">${s.melt ? '拆解后遗物会消失，材料用于锻造另一件' : (lf > 1 ? `还能打 ${lf} 件。` : '') + '遗物最高 3 级'}</div>` + (s.melt ? r.relics : l).map((id,i) => cardBtn(relicIt(id, !s.melt), i)).join(''), s.back ? [{t:'返回', cls:'sec', f: () => { r.todo[0] = s.back; runNext(); }}] : [{t:'取消锻造', cls:'sec', f: stepDone}], true);
   $('#mBody').querySelectorAll('.card').forEach(b => b.onclick = () => { const i = +b.dataset.i; if (s.melt){ r.relics.splice(r.relics.indexOf(r.relics[i]), 1); r.todo[0] = {k:'forge', n: 1}; if (!upList().length) return stepDone(); return runNext(); } relicUp(l[i]); if (lf > 1){ s.n = lf - 1; s.back = null; return runNext(); } if (s.back && s.back.k === 'smith'){ r.todo[0] = s.back; return runNext(); } stepDone(); }); }
+/* =================== 赶路：道具、受影响区域、成对密道、派人先走 =================== */
+const KITS = {
+  ladder:{i:'🪜', n:'折叠梯', d:'前往同一层的任意节点，不消耗步数', m:'row'},
+  cart:{i:'🚃', n:'手摇轨道车', d:'前往下一层的任意节点，不消耗步数', m:'next'},
+  bus:{i:'🎫', n:'夜班车票', d:'前往前方 3 层内的任意非战斗节点，消耗 1 步', m:'safe'},
+  coffee:{i:'☕', n:'浓咖啡', d:'步数 +3', f: r => addStep(r, 3)},
+}, KMAX = 3, SAFEN = ['shop','camp','smith','chest','tower','garage','event','tale','pass'], LIFTT = {row:'选择同一层的任意节点，不消耗步数', next:'选择下一层的任意节点，不消耗步数', safe:'选择前方 3 层内的非战斗节点，消耗 1 步'};
+function gainKit(r, id){ id = id || pickOf(Object.keys(KITS)); const q = KITS[id]; r.kit = r.kit || []; if (r.kit.length >= KMAX){ r.shell += 20; toast(q.i, q.n, '道具已满，换成弹壳 +20'); return; } r.kit.push(id); toast(q.i, '获得道具：' + q.n, q.d); }
+function liftOk(r, row, n){ const m = r.lift.m; if (n.v || n.t === 'boss' && m !== 'next') return 0; return m === 'row' ? row === r.row && n.c !== r.col ? 1 : 0 : m === 'next' ? row === r.row + 1 ? 1 : 0 : row > r.row && row <= r.row + 3 && SAFEN.includes(n.t) ? 1 : 0; }
+function openKit(){ const r = G.run, l = r.kit || [], can = q => { if (!q.m) return true; const o = r.lift; r.lift = {m: q.m}; const ok = r.map.some((w, i) => w.some(n => liftOk(r, i, n))); r.lift = o; return ok; };
+  showModal('赶路道具', l.map((id, i) => { const q = KITS[id]; return cardBtn({r:1, icon: q.i, name: q.n, tag:'', desc: q.d}, i, can(q) ? '' : 'disabled'); }).join(''), [{t:'返回', cls:'sec', f: runNext}], true);
+  $('#mBody').querySelectorAll('.card').forEach(b => b.onclick = () => { const i = +b.dataset.i, q = KITS[l[i]]; if (!can(q)) return; if (q.m) r.lift = {m: q.m, k: i}; else { l.splice(i, 1); q.f(r); toast(q.i, q.n, q.d); } runNext(); }); }
+// 尸窝会影响周围的关卡，清掉它就解除
+const TZON = {
+  maze:{i:'🌀', n:'迷路区', d:'移动到这里时，步数额外 -1'},
+  gas:{i:'🧪', n:'毒雾区', d:'移动到这里时，护盾 -1'},
+  rats:{i:'🐀', n:'鼠患区', d:'移动到这里时，弹壳 -12'},
+  howl:{i:'📢', n:'嚎叫区', d:'在这里战斗时，僵尸数量 +15%'},
+  frost:{i:'❄️', n:'寒潮区', d:'在这里战斗时，全体射速 -12%'},
+};
+function zoneMake(rows, ri, src){ const id = pickOf(Object.keys(TZON)); src.z = id; let k = 0; rows.forEach((w, i) => { if (!i || i >= rows.length - 1 || Math.abs(i - ri) > 2) return; for (const n of w) if (n !== src && Math.abs(n.c - src.c) <= 2 && k < 7 && Math.random() < .75){ n.z = id; k++; } }); }
+function zoneEnter(r, n){ if (!n.z || n.t === 'nest') return; const q = TZON[n.z];
+  if (n.z === 'maze') r.step = Math.max(0, r.step - 1); else if (n.z === 'gas') r.sh = Math.max(0, r.sh - 1); else if (n.z === 'rats') r.shell = Math.max(0, r.shell - 12); else if (!r.fight) return; else if (n.z === 'howl') r.fight.cm = (r.fight.cm||1)*1.15; else r.fight.z = n.z;
+  toast(q.i, q.n, q.d); }
+function zoneClear(r){ let z = null; for (const w of r.map) for (const n of w) if (n.z){ z = n.z; delete n.z; } return z; }
+const zoneBar = r => { const w = r.map.flat().find(n => n.t === 'nest' && n.z && !n.v); return w ? `<div class="mk zb"><span><b>${TZON[w.z].i} ${TZON[w.z].n}</b>${TZON[w.z].d}。清掉尸窝后解除</span></div>` : ''; };
+// 成对的密道
+function passMake(rows, mid){ const l = shuf(mid.filter(q => ['fight','event','fog'].includes(q[1].t))); for (const a of l){ const b = l.find(q => Math.abs(q[0] - a[0]) >= 2 && Math.abs(q[0] - a[0]) <= 4 && q[1].c !== a[1].c); if (!b) continue; a[1].t = b[1].t = 'pass'; a[1].pr = [b[0], b[1].c]; b[1].pr = [a[0], a[1].c]; return; } }
+const passTo = (r, row, n) => { const cur = r.row >= 0 && r.map[r.row].find(q => q.c === r.col); return cur && cur.t === 'pass' && cur.pr && n.t === 'pass' && cur.pr[0] === row && cur.pr[1] === n.c; };
+// 派人先走：这一幕不在队里，下一幕带着东西归队
+function stepAhead(){ const r = G.run; syncCrew(r);
+  showModal('派谁先走', `<div class="crew">${r.crew.map((m, i) => mateCard(r, m, i, 1)).join('')}</div>`, [{t:'返回', cls:'sec', f: () => { r.todo[0] = {k:'tower'}; runNext(); }}], true);
+  $('#mBody').querySelectorAll('.mate').forEach(b => b.onclick = () => { const m = r.crew[+b.dataset.i]; r.crew.splice(r.crew.indexOf(m), 1); if (--r.units[m.u] <= 0) delete r.units[m.u]; r.away = m; toast('🎒', m.n + '出发了', '下一幕归队'); stepDone(); }); }
+function aheadBack(r){ const m = r.away; if (!m) return; r.away = null; m.hurt = 0; m.xp += 4; joinMate(r, m); r.shell += 40; toast('🎒', m.n + '归队', '经验 +4，弹壳 +40'); gainKit(r); }
+const pickStep = (title, txt, L) => { showModal(title, runHead() + `<div class="tale" style="margin:8px 0">${txt}</div>` + L.map((x,i) => cardBtn(x, i, x.off ? 'disabled' : '')).join(''), [{t:'离开', cls:'sec', f: stepDone}], true); $('#mBody').querySelectorAll('.card').forEach(b => b.onclick = () => { const x = L[+b.dataset.i]; if (x.off) return; if (x.go) return x.go(); x.f(); stepDone(); }); };
+function lookOut(r, d){ for (let i=r.row+1; i<=r.row+d && i<r.map.length; i++) for (const n of r.map[i]) if (n.t === 'fog' && !n.v){ n.t = n.h || 'event'; if (n.t === 'elite') n.a = affOf(r.act); } }
+function stepTower(){ const r = G.run; pickStep('瞭望塔', '城郊的旧水塔，梯子还结实。塔顶留着一盏信号灯，旁边压着一张手画的地图。', [
+    {r:1, icon:'🔭', name:'爬上去看路', tag:'', desc:'步数 +2，显示前方 4 层的未知节点', f: () => { addStep(r, 2); lookOut(r, 4); }},
+    {r:2, icon:'🔦', name:'打开信号灯', tag:'', desc:'步数 +3，下一场战斗僵尸血量 +30%', f: () => { addStep(r, 3); r.curse = 1; }}].concat(r.act < 2 && !r.away && crewOf(r).length > 3 ? [{r:2, icon:'🎒', name:'派人先走', tag:'', desc:'选择一名士兵离队探路，下一幕归队，并带回弹壳和一件赶路道具', go: () => { r.todo[0] = {k:'ahead'}; runNext(); }}] : [])); }
+function stepGarage(){ const r = G.run, c = Math.round(30*((r.heart||0) >= 3 ? .85 : 1)), cr = crewOf(r); pickStep('修车铺', '卷帘门半开着，里面停着一辆小货车。老板不在，工具都摆得好好的，墙上写着：用完放回原位。', [
+    {r:2, icon:'🛻', name:'修好货车', tag:'', desc:'步数 +4', cost: c, off: r.shell < c, f: () => { r.shell -= c; addStep(r, 4); }},
+    {r:1, icon:'🛣️', name:'开一小段', tag:'', desc:'下次移动可以前往下一层的任意节点，不消耗步数', f: () => { r.lift = {m:'next'}; }},
+    {r:0, icon:'🔩', name:'拆零件', tag:'', desc:'弹壳 +25', f: () => { r.shell += 25; }}]); }
 function stepSmith(s){ const r = G.run, k = (r.heart||0) >= 3 ? .85 : 1, c1 = Math.round((26 + 14*(s.n||0))*k), can = upList().length > 0;
   const L = [{r:2, icon:'🔨', name:'锻造', tag:'', desc:'选择一件遗物升级，每次锻造后价格 +14', cost: c1, off: !can || r.shell < c1, f: () => { r.shell -= c1; s.n = (s.n||0) + 1; r.todo[0] = {k:'forge', n: 1, back: s}; runNext(); }},
     {r:1, icon:'🫕', name:'拆解锻造', tag:'', desc:'拆解一件遗物，免费升级另一件', off: r.relics.length < 2 || !can || s.m, f: () => { s.m = 1; r.todo[0] = {k:'forge', melt: 1}; r.todo.splice(1, 0, s); runNext(); }},
@@ -4300,24 +4360,24 @@ function stepSmith(s){ const r = G.run, k = (r.heart||0) >= 3 ? .85 : 1, c1 = Ma
 function deepMap(){ return [[{c:1,t:'fight',to:[1,3]},{c:3,t:'elite',a: pickOf(Object.keys(AFFIX)),to:[1,3]}], [{c:1,t:'smith',to:[1,3],sd:[3]},{c:3,t:'event',to:[1,3],sd:[1]}], [{c:1,t:'elite',a: pickOf(Object.keys(AFFIX)),to:[1]},{c:3,t:'fight',a:'dark',to:[3]}], [{c:1,t:'shop',to:[2],sd:[3]},{c:3,t:'chest',to:[2],sd:[1]}], [{c:2,t:'camp',to:[2]}], [{c:2,t:'boss',to:[]}]]; }
 const depth = () => { const r = G.run, w = Math.max(0, r.row); return r.act === 3 ? 22 + w*.5 : r.act*8 + w*8/Math.max(8, r.map.length); };
 // 走过去要几步：0 走不了，1 往前或者横着，2 钻暗道
-function reach(r, row, n){ if (r.row < 0) return row === 0 ? 1 : 0; const cur = r.map[r.row].find(q => q.c === r.col); if (!cur) return 0; if (row === r.row) return (cur.sd||[]).includes(n.c) && !n.v ? 1 : 0; if (row === r.row + 1) return cur.to.includes(n.c) || hasR('chart') ? 1 : 0; if (row === r.row + 2 && cur.tn === n.c + 1) return 2; return 0; }
+function reach(r, row, n){ if (r.row < 0) return row === 0 ? 1 : 0; const cur = r.map[r.row].find(q => q.c === r.col); if (!cur) return 0; if (r.lift) return liftOk(r, row, n); if (row === r.row) return (cur.sd||[]).includes(n.c) && !n.v ? 1 : 0; if (row === r.row + 1) return cur.to.includes(n.c) || hasR('chart') ? 1 : 0; if (passTo(r, row, n)) return 1; if (row === r.row + 2 && cur.tn === n.c + 1) return 2; return 0; }
 const addStep = (r, n) => { r.step = Math.max(0, (r.step||0) + n); return n; };
 function runNext(){
   const r = G.run; persist(); syncRun(); if (r.fight && !(r.todo[0] && r.todo[0].res)) return runFight();
   if (!r.todo.length && r.due && r.due.length){ const q = r.due.find(d => d.n <= r.nodes); if (q){ r.due.splice(r.due.indexOf(q), 1); r.todo.push({k:'scene', id: q.id, mt: q.mt}); } }
   const s = r.todo[0]; if (!s) return runMap();
-  ({card: stepCard, relic: stepRelic, tale: stepTale, shop: stepShop, camp: stepCamp, event: stepEvent, act: stepAct, train: stepTrain, fine: stepFine, drop: stepDrop, spec: stepSpec, crew: stepCrew, forge: stepForge, smith: stepSmith, scene: stepScene, hid: stepHid, talk: stepTalk, skill: stepSkill, rec: stepRec, pro: stepPro})[s.k](s);
+  ({card: stepCard, relic: stepRelic, tale: stepTale, shop: stepShop, camp: stepCamp, event: stepEvent, act: stepAct, train: stepTrain, fine: stepFine, drop: stepDrop, spec: stepSpec, crew: stepCrew, forge: stepForge, smith: stepSmith, tower: stepTower, ahead: stepAhead, garage: stepGarage, scene: stepScene, hid: stepHid, talk: stepTalk, skill: stepSkill, rec: stepRec, pro: stepPro})[s.k](s);
 }
 let genA = 0;
 function newRun(sq, asc){ genA = asc||0;
-  const max = LIVES + Math.floor(tr('life')/2) + Math.round(2*(hasT('c1') + hasT('c8'))*TKA[Math.min(12, asc||0)]) - (asc >= 4 ? 3 : 0) + ((sq.pk||{}).max||0), env = shuf([0,1,2,3]).slice(0,1).concat(shuf([4,5,6,7]).slice(0,1), shuf([8,9,10,11]).slice(0,1)).map(x => x*10);
-  save.run = null; const map = genMap(); save.run = {v:3, seed: sdTmp.seed, sdn: sdTmp.sdn, bk: Math.random(), hidO: hidOrd(sdTmp.seed), mk: mapK, keys:{}, sk: SQSK[sq.id].slice(), asc, sq: sq.id, hope: sqHope(sq, asc), cl:1, cx:0, vou:[], act:0, row:-1, col:0, line:{}, heart:0, end:null, map, envs: env, units: Object.assign({}, sq.units), relics:[sq.relic], rl:{}, crew:[], pair:{}, dead:[], due:[], step: map.length - (asc >= 7 ? 1 : 0) + ((sq.pk||{}).step||0), tide:0, cards:{}, wall:6, max, lives:max, shell: 40 + ((sq.pk||{}).shell||0) + (hidN() > 5 ? 50 : hidN() > 3 ? 30 : 0), kills:0, nodes:0, curse:0, fight:null, form:null, todo:[], pots:['fire'], statue:null, saved: asc >= 12 ? 1 : 0, got:{cry:0,part:0,med:0}, t:0};
+  const max = LIVES - 2 + Math.floor(tr('life')/2) + Math.round(2*(hasT('c1') + hasT('c8'))*TKA[Math.min(12, asc||0)]) - (asc >= 4 ? 3 : 0) + ((sq.pk||{}).max||0), env = shuf([0,1,2,3]).slice(0,1).concat(shuf([4,5,6,7]).slice(0,1), shuf([8,9,10,11]).slice(0,1)).map(x => x*10);
+  save.run = null; const map = genMap(); save.run = {v:3, seed: sdTmp.seed, sdn: sdTmp.sdn, bk: Math.random(), hidO: hidOrd(sdTmp.seed), mk: mapK, keys:{}, sk: SQSK[sq.id].slice(), asc, sq: sq.id, hope: sqHope(sq, asc), cl:1, cx:0, vou:[], act:0, row:-1, col:0, line:{}, heart:0, end:null, map, envs: env, units: Object.assign({}, sq.units), relics:[sq.relic], rl:{}, crew:[], pair:{}, dead:[], due:[], step: map.length - (asc >= 7 ? 1 : 0) + ((sq.pk||{}).step||0), tide:0, cards:{}, wall:6, max, lives:max, shM: SHB, sh: SHB, shell: 40 + ((sq.pk||{}).shell||0) + (hidN() > 5 ? 50 : hidN() > 3 ? 30 : 0), kills:0, nodes:0, curse:0, fight:null, form:null, todo:[], pots:['fire'], statue:null, saved: asc >= 12 ? 1 : 0, got:{cry:0,part:0,med:0}, t:0};
   seedTales(save.run); save.rel[sq.relic] = 1; G.run = save.run; syncCrew(save.run); if (sq.vet) for (const m of save.run.crew){ m.pr = 1; m.xp = 4; } for (let i=0; i<Math.floor(tr('start')/2); i++) save.run.todo.push({k:'card', list:null, title:'战前准备'}); enterRun();
 }
 function applyRun(){
   setCalc();
   const r = G.run; for (const c of CARDS) for (let i=0; i<(r.cards[c.id]||0); i++) c.f(); for (const id of r.relics){ const q = relicOf(id); if (q.b) q.b(); }
-  if ((r.heart||0) <= -3) B.dmg *= 1.2; if (hasR('chain')) B.climb *= .75; if (r.asc >= 6){ B.spd *= 1.15; B.climb *= 1.25; } if (G.aff === 'fast') B.spd *= 1.25; if (G.aff === 'dark') B.range *= .8;
+  if (r.fight && r.fight.z === 'frost') B.rate *= .88; if ((r.heart||0) <= -3) B.dmg *= 1.2; if (hasR('chain')) B.climb *= .75; if (r.asc >= 6){ B.spd *= 1.15; B.climb *= 1.25; } if (G.aff === 'fast') B.spd *= 1.25; if (G.aff === 'dark') B.range *= .8;
   B.dmg *= 1 + rsum('dmg')/100; B.rate *= 1 + rsum('rate')/100; B.range *= 1 + rsum('range')/100; B.cool *= (1 + rsum('cool')/100)*[1, 1.15, 1.3][bondOf('tech')]; B.climb *= 1 - Math.min(.5, rsum('climb')/100); B.spd *= 1 - Math.min(.4, rsum('spd')/100);
 }
 function stepCard(s){
@@ -4329,7 +4389,7 @@ function stepTalk(s){ const r = G.run; if (s.res) return showModal(s.nm, `<div c
   showModal('选择谈心对象', `<div class="crew">${r.crew.map((m,i) => mateCard(r, m, i, 1)).join('')}</div>`, [{t:'返回', cls:'sec', f: () => backCamp(s)}], true);
   $('#mBody').querySelectorAll('.mate').forEach(b => b.onclick = () => { const m = r.crew[+b.dataset.i], p = r.crew.find(o => o !== m && isPair(r, o, m)), d = (r.dead||[])[0]; m.hurt = 0; m.xp += 5; if (mateLv(m) >= 3 && !m.sp) r.todo.splice(1, 0, {k:'spec', m: m.i}); addHeart(r, 1); s.nm = m.n; (r.log = r.log || []).push('talk.' + m.t); s.res = (m.mad > 0 && d ? `${m.n}一直在擦${d.n}留下的那把枪，说以后要带着它守夜。<br>` : '') + TRAITS[m.t].say + '<br>' + (p ? `${p.n}也凑过来聊了几句，两个人笑了半天。` : `聊完之后，${m.n}看起来轻松了不少。`); runNext(); }); }
 function stepShop(s){ s.re = s.re || 0; const rc = !s.re && (hasR('ticket') || bank().t >= 500) ? 0 : 12 + s.re*10, r = G.run, top = overlayOpen ? $('#mBody').scrollTop : 0;
-  showModal('商店', runHead() + '<div class="dim" style="margin-bottom:7px">每持有 25 弹壳，战斗胜利后获得 3 弹壳利息，最多 12</div>' + bankBar(s) + '<div class="deal">' + s.stock.map((x, i) => { const it = shopItem(x); return cardBtn(it, i, x.sold || it.full || r.shell < x.cost ? 'disabled' : ''); }).join('') + '</div>', [{t: rc ? `刷新商品（${rc} 弹壳）` : '刷新商品（免费）', cls:'sec', f: () => { if (r.shell < rc) return; r.shell -= rc; const F = ['wall','heal','food','hope'], keep = s.stock.filter(x => F.includes(x.k)); s.stock = rollShop().filter(x => !F.includes(x.k)).concat(keep); s.re++; persist(); syncRun(); stepShop(s); }}, {t:'离开', f: stepDone}], true);
+  showModal('商店', runHead() + '<div class="dim" style="margin-bottom:7px">每持有 25 弹壳，战斗胜利后获得 3 弹壳利息，最多 12</div>' + bankBar(s) + '<div class="deal">' + s.stock.map((x, i) => { const it = shopItem(x); return cardBtn(it, i, x.sold || it.full || r.shell < x.cost ? 'disabled' : ''); }).join('') + '</div>', [{t: rc ? `刷新商品（${rc} 弹壳）` : '刷新商品（免费）', cls:'sec', f: () => { if (r.shell < rc) return; r.shell -= rc; const F = ['wall','heal','food','hope','shd'], keep = s.stock.filter(x => F.includes(x.k)); s.stock = rollShop().filter(x => !F.includes(x.k)).concat(keep); s.re++; persist(); syncRun(); stepShop(s); }}, {t:'离开', f: stepDone}], true);
   $('#mBody').scrollTop = top; $('#mBody').querySelectorAll('.card').forEach(b => b.onclick = () => { const x = s.stock[+b.dataset.i]; if (x.sold || r.shell < x.cost || shopItem(x).full) return; r.shell -= x.cost; shopItem(x).take(); x.sold = 1; persist(); syncRun(); stepShop(s); }); bankBind(s); }
 
 /* ---- 多步剧情：每一步都接着上一步，前面选了什么后面会找上门 ---- */
@@ -4473,7 +4533,7 @@ function gotKey(k){ const r = G.run; r.keys = r.keys || {}; r.keys[k] = 1; const
 
 /* ---- 地图：三幕越来越长，步数刚好够走最短路线 ---- */
 const RNS = [9, 11, 13], MCOL = 5, STEP0 = 9;
-Object.assign(NODE, {smith:{icon:'🔨', name:'铁匠铺', tip:'锻造遗物'}, save:{icon:'🆘', name:'救援', tip:'胜利后可招募一名士兵'}, fog:{icon:'🌫️', name:'未知', tip:'进入后才知道内容'}, risk:{icon:'☠️', name:'高危战', tip:'难度很高，奖励遗物、传奇卡和大量弹壳'}, tide:{icon:'🌊', name:'尸潮', tip:'步数耗尽后触发的高难度战斗'}});
+Object.assign(NODE, {tower:{icon:'🔭', name:'瞭望塔', tip:'增加步数'}, garage:{icon:'🛻', name:'修车铺', tip:'修车赶路'}, nest:{icon:'🕳️', name:'尸窝', tip:'比普通战斗更难，胜利后步数 +3，获得一件赶路道具'}, pass:{icon:'🚇', name:'密道', tip:'与本幕另一处密道相通，穿过去消耗 1 步'}, smith:{icon:'🔨', name:'铁匠铺', tip:'锻造遗物'}, save:{icon:'🆘', name:'救援', tip:'胜利后可招募一名士兵'}, fog:{icon:'🌫️', name:'未知', tip:'进入后才知道内容'}, risk:{icon:'☠️', name:'高危战', tip:'难度很高，奖励遗物、传奇卡和大量弹壳'}, tide:{icon:'🌊', name:'尸潮', tip:'步数耗尽后触发的高难度战斗'}});
 /* ---- 地图：每幕随机一种地形和一种侧重 ---- */
 const MAPK = {std:{}, split:{n:'分岔路', d:'左右两条路，中段只有一处可以换边'}, neck:{n:'隘口', d:'所有路线都会经过中段的同一个宝箱'}, wide:{n:'路网', d:'岔路更多，更容易横向移动'}, slim:{n:'窄路', d:'可选路线较少'}};
 const MIXK = {std:{w:[.33,.2,.16,.08,.07,.08]}, ask:{n:'未知区域', d:'问号更多', w:[.23,.34,.13,.07,.06,.08]}, war:{n:'重灾区', d:'精英更多', w:[.28,.17,.26,.07,.08,.07]}, shop:{n:'商路', d:'商店和铁匠铺更多', w:[.29,.18,.15,.16,.12,.05]}, sos:{n:'求救信号', d:'救援更多', w:[.27,.18,.14,.07,.07,.2]}};
@@ -4497,6 +4557,7 @@ function genMap(){
   const free = shuf(mid.filter(q => ['fight','event','fog'].includes(q[1].t))), alt = q => rows[q[0]-1].filter(x => x.to.includes(q[1].c)).every(x => x.to.length > 1);
   for (let k=0; k<(act ? 2 : 1); k++){ const q = free.find(q => q[1].t !== 'risk' && q[0] > 2 && alt(q)) || free.find(q => q[1].t !== 'risk' && q[0] > 2); if (q) q[1].t = 'risk'; }
   { const e = shuf(mid.filter(q => q[1].t === 'elite')), q = e.find(alt) || e[0] || free.find(q => q[1].t !== 'risk'); if (q){ q[1].t = 'elite'; if (!(r0 && r0.keys && r0.keys.iron)) q[1].key = 1; } }
+  { const l = shuf(mid.filter(q => ['fight','event','fog'].includes(q[1].t))); for (const t of ['nest','tower'].concat(Math.random() < .6 ? ['garage'] : [])){ const q = l.pop(); if (q){ q[1].t = t; if (t === 'nest') zoneMake(rows, q[0], q[1]); } } if (Math.random() < .7) passMake(rows, mid); }
   for (const w of rows) for (const n of w){ if (n.t === 'elite' || n.t === 'risk') n.a = affOf(act); if (n.t === 'fog') n.h = pickOf(['chest','smith','save','shop','event','event','event']); if (n.t === 'fight' && (act > 0 || (r0 ? r0.asc : genA) >= 10) && w !== rows[0] && Math.random() < .2 + .12*act + ((r0 ? r0.asc : genA) >= 10 ? .3 : 0)) n.a = affOf(act); }
   { let dk = []; const all = Object.keys(ENCS).filter(k => ENCS[k].a === act); for (const n of shuf(rows.flat().filter(n => n.t === 'fight' && !n.a))) if (Math.random() < .9) n.e = (dk = dk.length ? dk : shuf(all.slice())).pop(); }
   return rows;
@@ -4504,37 +4565,42 @@ function genMap(){
 function seedTales(r){
   r.line = r.line || {}; const a = r.act, m = r.map; if (a > 2) return; const N = m.length, lo = Math.max(1, r.row + 2), rs = []; for (let i=lo; i<N-2; i++) if (m[i][0].t !== 'chest') rs.push(i);
   let want = a === 0 ? shuf(['clock','radio','kid']) : Object.keys(r.line).filter(k => r.line[k] === a); if (a === 0 && endN0() >= 3) want.push('brick'); if (a === 2 && (r.heart||0) <= -3) want.push('mirror');
-  const free = () => rs.flatMap(i => m[i].map(n => [i, n])).filter(q => q[1].t !== 'tale' && q[1].t !== 'risk' && !q[1].key && !q[1].v), used = {};
+  const free = () => rs.flatMap(i => m[i].map(n => [i, n])).filter(q => q[1].t !== 'tale' && !['risk','nest','pass','tower'].includes(q[1].t) && !q[1].key && !q[1].v), used = {};
   for (const l of want) for (let k=0; k<2; k++){ const f = free().filter(q => !(used[l]||[]).includes(q[0])), f2 = f.filter(q => q[1].t === 'fight' || q[1].t === 'fog' || q[1].t === 'event'), f3 = k ? f2.filter(q => q[0] > N/2 !== used[l][0] > N/2) : f2, q = pickOf(f3.length ? f3 : f2.length ? f2 : f); if (!q) continue; Object.assign(q[1], {t:'tale', l, a: undefined}); (used[l] = used[l] || []).push(q[0]); }
   for (let k = N - 7 - m.flat().filter(n => n.t === 'event').length; k > 0; k--){ const f = free().filter(q => q[1].t === 'fight'), q = pickOf(f); if (!q) break; q[1].t = 'event'; delete q[1].a; }
   if (!m.some(w => w.some(n => n.t === 'shop'))){ const q = pickOf(free().filter(q => q[0] > 2)); if (q) q[1].t = 'shop'; }
 }
 const stepsFor = r => r.map.length - (r.asc >= 7 ? 1 : 0) + (SQP(r).step||0) + rsumR(r, 'step') + 2*crewOf(r).filter(m => m.sp === 'scout').length, rsumR = (r, k) => G.run === r ? rsum(k) : 0;
-const runHead = () => { const r = G.run, st = r.step === undefined ? STEP0 : r.step, h = r.heart||0, kn = keyN(r); return `<div class="rhead"><span>🛡️ 防线 <b>${r.lives}/${r.max}</b></span><span class="${st < r.map.length - 1 - r.row ? 'low' : ''}" title="每移动一格消耗 1 步。步数为 0 时，下一个节点会变成尸潮">👣 步数 <b>${st}</b></span><span>🐚 弹壳 <b>${r.shell}</b></span><span>${h < 0 ? '🖤' : '❤️'} 人心 <b>${h}</b></span><span title="招募和进阶士兵时消耗。提升指挥等级和击败首领可以获得">🌅 希望 <b>${r.hope||0}</b></span><span title="战斗胜利获得经验，升级时获得希望">🎖️ 指挥 <b>${r.cl||1} 级</b> ${r.cx||0}/${cxNeed(r.cl||1)}</span><span title="防线首次归零时，恢复 3 点防线">🚑 预备队 <b>${r.saved ? '已使用' : '1 次'}</b></span>${r.act < 3 ? `<span>${kn ? Object.keys(KEYS).filter(k => (r.keys||{})[k]).map(k => KEYS[k].i).join('') : '🗝️'} 钥匙 <b>${kn}/3</b></span>` : ''}</div>` + lineBar(r); };
+const runHead = () => { const r = G.run, st = r.step === undefined ? STEP0 : r.step, h = r.heart||0, kn = keyN(r); return `<div class="rhead"><span>🧱 防线 <b>${r.lives}/${r.max}</b></span><span title="僵尸翻过城墙时先扣护盾，扣完再扣防线。完美通关恢复 1 点，休息和进入下一幕时补满">🛡️ 护盾 <b>${r.sh}/${r.shM}</b></span><span class="${st < r.map.length - 1 - r.row ? 'low' : ''}" title="每移动一格消耗 1 步。步数为 0 时，下一个节点会变成尸潮">👣 步数 <b>${st}</b></span><span>🐚 弹壳 <b>${r.shell}</b></span><span>${h < 0 ? '🖤' : '❤️'} 人心 <b>${h}</b></span><span title="招募和进阶士兵时消耗。提升指挥等级和击败首领可以获得">🌅 希望 <b>${r.hope||0}</b></span><span title="战斗胜利获得经验，升级时获得希望">🎖️ 指挥 <b>${r.cl||1} 级</b> ${r.cx||0}/${cxNeed(r.cl||1)}</span><span title="防线首次归零时，恢复 3 点防线">🚑 预备队 <b>${r.saved ? '已使用' : '1 次'}</b></span>${r.act < 3 ? `<span>${kn ? Object.keys(KEYS).filter(k => (r.keys||{})[k]).map(k => KEYS[k].i).join('') : '🗝️'} 钥匙 <b>${kn}/3</b></span>` : ''}</div>` + lineBar(r); };
 function runMap(view){
   const r = G.run, H = 66, RW = r.map.length, X = c => 10 + c*20, Y = i => (RW-1-i)*H + 30; let lines = '', nodes = '';
   r.map.forEach((row, i) => row.forEach(n => { const me = i === r.row && n.c === r.col && !view, x = X(n.c), y = Y(i);
     for (const t of n.to) lines += `<line x1="${x}" y1="${y}" x2="${X(t)}" y2="${Y(i+1)}" class="${me ? 'on' : i < r.row ? 'old' : ''}"/>`;
     for (const t of n.sd || []) if (t > n.c || me) lines += `<line x1="${x}" y1="${y}" x2="${X(t)}" y2="${y}" class="sd${me ? ' on' : i < r.row ? ' old' : ''}"/>`;
     if (n.tn) lines += `<path d="M${x} ${y} C${x + (n.c > 2 ? 9 : -9)} ${y - H*.7},${X(n.tn-1) + (n.c > 2 ? 9 : -9)} ${Y(i+2) + H*.7},${X(n.tn-1)} ${Y(i+2)}" class="tn${me ? ' on' : i < r.row ? ' old' : ''}"/>`;
-    const here = i === r.row && n.c === r.col, k = view ? 0 : reach(r, i, n), wet = k && (r.step||0) < k, tide = wet && n.t !== 'boss', hq = isQ(n), clue = hq && !tide && isClue(r, n), d = tide ? NODE.tide : hq ? NODE.event : n.rv ? {icon: n.rv.i, name: n.rv.n} : n.t === 'tale' ? LINES[n.l] : n.t === 'fight' && !n.a && ENCS[n.e] ? {icon: ENCS[n.e].i, name: ENCS[n.e].n} : NODE[n.t], w = tide ? '尸潮' : clue ? '线索' : n.t === 'boss' ? (wet ? '强化 · ' : '') + bossName(r) : n.key ? '精英 · 钥匙' : n.t === 'risk' ? '高危战' : n.a ? AFFIX[n.a].name : d.name;
-    nodes += `<button class="nd ${hq ? 'event' : n.t}${clue ? ' clue' : ''}${n.key ? ' key' : ''}${here ? ' here' : ''}${k ? ' can' : ''}${wet ? ' hard' : ''}${(i <= r.row || n.v) && !here && !k ? ' past' : ''}" style="left:${x}%;top:${y}px" data-r="${i}" data-c="${n.c}" ${k ? '' : 'disabled'} aria-label="${w}" title="${tide ? NODE.tide.tip + '，原来的内容不会触发' : n.key ? '胜利后获得铁钥匙。僵尸血量额外提高' : n.a && AFFIX[n.a] && n.t !== 'boss' ? AFFIX[n.a].desc : clue ? `继续“${LINES[n.l].name}”的剧情` : hq ? NODE.event.tip : n.t === 'fight' && ENCS[n.e] ? '战斗。' + ENCS[n.e].d : NODE[n.t] ? NODE[n.t].tip : ''}">${d.icon}<i>${w}</i>${n.key ? '<u class="k">🗝️</u>' : clue && k < 2 ? `<u class="k">${LINES[n.l].icon}</u>` : k > 1 ? '<u>2 步</u>' : ''}</button>`; }));
-  const left = RW - 1 - r.row, st = r.step||0, warn = view ? '战斗中，仅可查看' : st < left ? `距离首领 ${left} 步，剩余步数 ${st}。步数耗尽后，每个节点都会变成尸潮` : `距离首领 ${left} 步，剩余步数 ${st}${st > left ? `，可以多走 ${st - left} 步` : '，刚好够直接走到首领'}`;
-  showModal(`第 ${r.act+1} 幕 · ${r.act === 3 ? '墙底下' : chapOf(r.envs[r.act]).name}`, runHead() + relicBar() + setBar() + `<div class="rmap" style="height:${RW*H + 6}px"><svg viewBox="0 0 100 ${RW*H + 6}" preserveAspectRatio="none">${lines}</svg>${nodes}</div><div class="dim mapd">${warn}</div>${seedBar(r)}`,
-    view ? [{t:'继续战斗', f: closeOverlay}] : ((r.vou||[]).length ? [{t:`招募券 ${r.vou.length}`, f: openVou}] : []).concat([{t:'小队', cls:'sec', f: openCrew}, {t:'布阵', cls:'sec', f: openForm}, {t:'暂离', cls:'sec', f: openCover}, {t:'放弃', cls:'warn', f: () => showModal('放弃远征', '确定要放弃这次远征吗？已获得的材料会保留。', [{t:'取消', cls:'sec', f: runNext}, {t:'放弃', cls:'warn', f: () => { overlayOpen = false; runEnd(false); }}], true)}]), true);
+    if (n.pr && n.pr[0] > i) lines += `<path d="M${x} ${y} C${(x + X(n.pr[1]))/2} ${y},${(x + X(n.pr[1]))/2} ${Y(n.pr[0])},${X(n.pr[1])} ${Y(n.pr[0])}" class="tn ps"/>`;
+    const here = i === r.row && n.c === r.col, k = view ? 0 : reach(r, i, n), wet = k && !n.v && (!r.lift || r.lift.m === 'safe') && (r.step||0) < k, tide = wet && n.t !== 'boss', hq = isQ(n), clue = hq && !tide && isClue(r, n), d = tide ? NODE.tide : hq ? NODE.event : n.rv ? {icon: n.rv.i, name: n.rv.n} : n.t === 'tale' ? LINES[n.l] : n.t === 'fight' && !n.a && ENCS[n.e] ? {icon: ENCS[n.e].i, name: ENCS[n.e].n} : NODE[n.t], w = tide ? '尸潮' : clue ? '线索' : n.t === 'boss' ? (wet ? '强化 · ' : '') + bossName(r) : n.key ? '精英 · 钥匙' : n.t === 'risk' ? '高危战' : n.a ? AFFIX[n.a].name : d.name;
+    nodes += `<button class="nd ${hq ? 'event' : n.t}${clue ? ' clue' : ''}${n.key ? ' key' : ''}${here ? ' here' : ''}${k ? ' can' : ''}${wet ? ' hard' : ''}${n.z && !n.v ? ' zn' : ''}${(i <= r.row || n.v) && !here && !k ? ' past' : ''}" style="left:${x}%;top:${y}px" data-r="${i}" data-c="${n.c}" ${k ? '' : 'disabled'} aria-label="${w}" title="${tide ? NODE.tide.tip + '，原来的内容不会触发' : n.key ? '胜利后获得铁钥匙。僵尸血量额外提高' : n.a && AFFIX[n.a] && n.t !== 'boss' ? AFFIX[n.a].desc : clue ? `继续“${LINES[n.l].name}”的剧情` : hq ? NODE.event.tip : n.t === 'fight' && ENCS[n.e] ? '战斗。' + ENCS[n.e].d : NODE[n.t] ? NODE[n.t].tip : ''}">${d.icon}<i>${w}</i>${n.key ? '<u class="k">🗝️</u>' : clue && k < 2 ? `<u class="k">${LINES[n.l].icon}</u>` : k > 1 ? '<u>2 步</u>' : ''}</button>`; }));
+  const left = RW - 1 - r.row, st = r.step||0, warn = r.lift && !view ? LIFTT[r.lift.m] : view ? '战斗中，仅可查看' : st < left ? `距离首领 ${left} 步，剩余步数 ${st}。步数耗尽后，每个节点都会变成尸潮` : `距离首领 ${left} 步，剩余步数 ${st}${st > left ? `，可以多走 ${st - left} 步` : '，刚好够直接走到首领'}`;
+  showModal(`第 ${r.act+1} 幕 · ${r.act === 3 ? '墙底下' : chapOf(r.envs[r.act]).name}`, runHead() + relicBar() + setBar() + `<div class="rmap" style="height:${RW*H + 6}px"><svg viewBox="0 0 100 ${RW*H + 6}" preserveAspectRatio="none">${lines}</svg>${nodes}</div><div class="dim mapd">${warn}</div>${zoneBar(r)}${seedBar(r)}`,
+    view ? [{t:'继续战斗', f: closeOverlay}] : ((r.vou||[]).length ? [{t:`招募券 ${r.vou.length}`, f: openVou}] : []).concat(r.lift && r.lift.k !== undefined ? [{t:'取消使用', cls:'sec', f: () => { r.lift = 0; runNext(); }}] : (r.kit||[]).length && r.row >= 0 && !r.lift ? [{t:`道具 ${r.kit.length}`, cls:'sec', f: openKit}] : []).concat([{t:'小队', cls:'sec', f: openCrew}, {t:'布阵', cls:'sec', f: openForm}, {t:'暂离', cls:'sec', f: openCover}, {t:'放弃', cls:'warn', f: () => showModal('放弃远征', '确定要放弃这次远征吗？已获得的材料会保留。', [{t:'取消', cls:'sec', f: runNext}, {t:'放弃', cls:'warn', f: () => { overlayOpen = false; runEnd(false); }}], true)}]), true);
   const b = $('#mBody'); b.scrollTop = Math.max(0, Y(Math.max(0, r.row + 1)) + b.querySelector('.rmap').offsetTop - b.clientHeight*.6);
   b.querySelectorAll('.nd.can').forEach(e => e.onclick = () => runGo(+e.dataset.r, +e.dataset.c));
 }
 function runGo(row, col){
-  const r = G.run, n = r.map[row].find(x => x.c === col), k = Math.max(1, reach(r, row, n)); if (r.row >= 0 && row === r.row + 1 && hasR('chart') && !r.map[r.row].find(x => x.c === r.col).to.includes(col)) r.lives = Math.max(1, r.lives - 1);
+  const r = G.run, n = r.map[row].find(x => x.c === col), lf = r.lift, k = lf ? (lf.m === 'safe' ? 1 : 0) : Math.max(1, reach(r, row, n)); if (lf && lf.k !== undefined) r.kit.splice(lf.k, 1); r.lift = 0; if (!lf && r.row >= 0 && row === r.row + 1 && hasR('chart') && !r.map[r.row].find(x => x.c === r.col).to.includes(col)) r.lives = Math.max(1, r.lives - 1);
   if (r.step === undefined) r.step = STEP0; const wet = r.step < k; r.step = Math.max(0, r.step - k);
   if (row === r.row && !wet){ r.shell += 20; r.lives = Math.min(r.max, r.lives + 2); toast('🧭', '额外探索', '弹壳 +20，防线 +2'); }
+  if (n.v && n.t !== 'boss'){ r.row = row; r.col = col; return runNext(); }
   r.row = row; r.col = col; n.v = 1; if (hasR('piggy')) r.shell += 8; if (n.t === 'fog' && !wet){ n.t = n.h || 'event'; if (n.t === 'elite') n.a = affOf(r.act); }
   if (wet && n.t !== 'boss'){ n.t = 'tide'; n.a = null; n.key = 0; r.tide = (r.tide||0) + 1; }
-  if (['fight','elite','boss','save','risk','tide'].includes(n.t)) r.fight = {t: n.t, a: n.a || null, e: n.t === 'fight' && !n.a ? n.e : null, key: n.key ? 1 : 0, wet: wet ? 1 : 0};
-  else { r.nodes++;
-    if (n.t === 'chest'){ r.chn = (r.chn||0) + 1; if (r.chn === 1 || Math.random() < .5) r.todo.push({k:'relic', list: rollRelics(hasR('key') ? 4 : 3), title:'宝箱', chest: 1}); else { r.shell += 40; toast('🎁', '宝箱', '弹壳 +40，获得一张招募券'); r.todo.push({k:'rec', v: rollVou()}); } }
+  if (['fight','elite','boss','save','risk','tide','nest'].includes(n.t)) r.fight = {t: n.t, a: n.a || null, e: n.t === 'fight' && !n.a ? n.e : null, key: n.key ? 1 : 0, wet: wet ? 1 : 0};
+  if (!wet) zoneEnter(r, n);
+  if (!r.fight){ r.nodes++;
+    if (n.t === 'pass'){ r.shell += 15; toast('🚇', '密道', '捡到弹壳 +15'); }
+    else if (n.t === 'chest'){ r.chn = (r.chn||0) + 1; if (r.chn === 1 || Math.random() < .5) r.todo.push({k:'relic', list: rollRelics(hasR('key') ? 4 : 3), title:'宝箱', chest: 1}); else { r.shell += 40; toast('🎁', '宝箱', '弹壳 +40，获得一张招募券'); r.todo.push({k:'rec', v: rollVou()}); } }
     else if (n.t === 'smith') r.todo.push({k:'smith'});
+    else if (n.t === 'tower' || n.t === 'garage') r.todo.push({k: n.t});
     else if (n.t === 'tale' && !((r.line[n.l]||0) < 0) && (r.line[n.l]||0) <= r.act && TALES[n.l][r.act]) r.todo.push({k:'tale', l: n.l});
     else if (n.t === 'shop') r.todo.push({k:'shop', stock: rollShop()});
     else if (n.t === 'camp') r.todo.push({k:'camp'});
@@ -4544,7 +4610,7 @@ function runGo(row, col){
   runNext();
 }
 // 战斗强度：cnt 数量，hp 血量
-const RF = {fight:[1,1], elite:[1.15,1], save:[.85,1], boss:[.9,1], risk:[1.25,1.35], tide:[1.5,1.15], amb:[.8,1], hid:[1.1,1.12], rob:[.26,1.35]};
+const RF = {fight:[1,1], nest:[1.2,1.12], elite:[1.15,1], save:[.85,1], boss:[.9,1], risk:[1.25,1.35], tide:[1.5,1.15], amb:[.8,1], hid:[1.1,1.12], rob:[.26,1.35]};
 function runFight(){
   const r = G.run, f = r.fight, d = depth(), n = Math.floor(2 + d*1.9), boss = f.t === 'boss', F = RF[f.t] || RF.fight, act = Math.min(3, r.act), E = ENCS[f.e];
   G.endless = false; G.env = r.envs[r.act]; G.mod = modOf(G.env); G.n = n; G.special = f.a === 'iron' ? 'iron' : null; G.aff = f.a; G.hid = f.hid || null; G.hT = 0; G.trX = undefined;
@@ -4564,16 +4630,17 @@ function runFight(){
   else if (f.t === 'tide') banner('尸潮来袭', '步数耗尽。击退尸潮可以恢复 2 步', true, 2400);
   else if (f.t === 'risk') banner(f.nm || '高危战', (f.b ? '首领：' + ZT[f.b].name : a ? a.name + '：' + a.desc : num), true, 2400);
   else if (f.t === 'elite') banner((f.key ? '守钥精英 · ' : '精英 · ') + a.name, a.desc, false, 2200);
+  else if (f.t === 'nest') banner('尸窝', num, true, 2200);
   else if (f.t === 'save') banner('救援战', '僵尸会更密集地进攻，胜利后可招募一名士兵', false, 2200);
   else banner(a ? '特殊战斗 · ' + a.name : E ? E.n : '战斗开始', a ? a.desc : E ? E.d + (r.row === 0 && r.act === 0 && G.env ? ' · ' + chapOf(G.env).rule : '') : num + (r.row === 0 ? ' · ' + chapOf(G.env).rule : ''), false, 2200);
   edStart(r, boss); updateTop(); updatePanel();
 }
 function runWon(){ sfx('win');
-  const r = G.run, f = r.fight, d = depth(), lost = Math.max(0, r.lives - G.lives), risk = f.t === 'risk', tide = f.t === 'tide', rw = f.rw || (risk ? {relic: 3, legend: 1, step: 2} : {}); G.state = 'rest'; r.fight = null; r.curse = 0; r.nodes++; r.kills += G.killed; r.t += G.t;
-  r.lives = Math.min(r.max, G.lives + (hasR('kit') ? 1 : 0)); if (hasR('cup') && r.lives >= r.max && (r.cup||0) < 6){ r.cup = (r.cup||0) + 1; r.max++; r.lives++; } for (const k in G.got) r.got[k] += G.got[k];
+  const r = G.run, f = r.fight, d = depth(), lost = Math.max(0, r.lives + r.sh - G.lives - G.sh), pf = !G.leak && !lost, risk = f.t === 'risk', tide = f.t === 'tide', rw = f.rw || (risk ? {relic: 3, legend: 1, step: 2} : {}); G.state = 'rest'; r.fight = null; r.curse = 0; r.nodes++; r.kills += G.killed; r.t += G.t;
+  r.sh = Math.min(r.shM, G.sh + (pf ? 1 : 0)); const pfH = pf ? 1 : 0; r.hope += pfH; if (pf) bump('pf'); r.lives = Math.min(r.max, G.lives + (hasR('kit') ? 1 : 0)); if (hasR('cup') && r.lives >= r.max && (r.cup||0) < 6){ r.cup = (r.cup||0) + 1; r.max++; r.lives++; } for (const k in G.got) r.got[k] += G.got[k];
   const cr = crewOf(r), ex = rsum('shell') + 4*cr.filter(m => m.t === 'greedy').length + 9*cr.filter(m => m.sp === 'scav').length + (setOn('gold', 2) ? 8 : 0), big = f.t === 'elite' || f.t === 'boss' || risk || f.t === 'hid';
-  const sh = Math.round((22 + d*1.1) * ({elite:1.8, boss:2.4, save:.7, risk:2.4, tide:1.8, hid:1.8, amb:1.2}[f.t] || 1) * (hasR('bag') ? 1.4 : 1) * (hasR('coin2') ? .7 : 1) * (r.asc >= 2 ? .8 : 1)) + ex + (rw.shell||0), it = hasR('twin') ? 0 : Math.min(12, Math.floor(r.shell/25)*3), mg = hasR('magnet') && big ? 35 : 0; r.shell += sh + it + mg; r.omen = 0; if (hasR('crown')) r.crown = (r.crown||0) + 1; topSt('shell', r.shell); if (G.lives === 1) bump('one');
-  const st = (f.t === 'elite' ? 2 : f.t === 'save' ? 1 : tide ? 2 : 0) + (rw.step||0); addStep(r, st); if (f.key) gotKey('iron'); if (risk) bump('risk'); if (tide) bump('tide');
+  const sh = Math.round((22 + d*1.1) * ({elite:1.8, nest:1.2, boss:2.4, save:.7, risk:2.4, tide:1.8, hid:1.8, amb:1.2}[f.t] || 1) * (hasR('bag') ? 1.4 : 1) * (hasR('coin2') ? .7 : 1) * (r.asc >= 2 ? .8 : 1)) + ex + (rw.shell||0), it = hasR('twin') ? 0 : Math.min(12, Math.floor(r.shell/25)*3), mg = hasR('magnet') && big ? 35 : 0; r.shell += sh + it + mg; r.omen = 0; if (hasR('crown')) r.crown = (r.crown||0) + 1; topSt('shell', r.shell); if (G.lives === 1) bump('one');
+  const st = (f.t === 'elite' ? 2 : f.t === 'save' ? 1 : tide ? 2 : f.t === 'nest' ? 3 : 0) + (rw.step||0); addStep(r, st); if (f.t === 'nest'){ zoneClear(r); gainKit(r); } if (f.key) gotKey('iron'); if (risk) bump('risk'); if (tide) bump('tide');
   const nt = crewWon(r, f, lost), sp = r.todo.splice(0), pot = !hasR('crown') && Math.random() < (big || tide ? .8 : .34) ? addPot() : null;
   if (f.t === 'boss'){ if (r.act === 3) return runEnd(true); if (r.act === 2){ if (keyN(r) === 3){ r.end0 = r.end || 'dawn'; r.end = 'heart'; } else if (r.end !== 'brick') return runEnd(true); } }
   const erl = f.t === 'elite' && (f.key || hasR('coin2') || Math.random() < ERL); if (erl) for (let i=0; i<(hasR('coin2') ? 2 : 1); i++) r.todo.push({k:'relic', list: null, n: hasR('key') ? 3 : 2, title:'精英战利品'});
@@ -4581,15 +4648,15 @@ function runWon(){ sfx('win');
   if (f.t === 'boss' || rw.boss) r.todo.push({k:'relic', list: null, n: 3, boss: 1, title:'首领遗物'});
   if (rw.relic) r.todo.push({k:'relic', list: null, n: rw.relic, set: 1, title: risk ? '高危战利品' : '战利品'}); if (rw.legend) r.todo.push({k:'card', list: null, legend: 1, title:'高危战利品'}); if (rw.max){ r.max += rw.max; r.lives += rw.max; }
   if (f.t === 'save' || rw.crew) r.todo.push({k:'crew'});
-  r.todo.push({k:'card', list: null, title:'胜利', sh: sh + mg, it, pot, nt: lost ? nt : ['没有僵尸翻过城墙'].concat(nt || []), st}, ...sp); runLoot(r, f); if (f.t === 'boss'){ if (r.sk) r.todo.push({k:'skill'}); r.todo.push({k:'act'}); }
-  if (f.t === 'rob'){ const c = r.todo.find(q => q.k === 'card' && q.nt); if (c) c.nt = [G.sto > 0 ? `盗贼带走了 ${G.sto} 弹壳` : '弹壳全部追回'].concat((c.nt||[]).filter(x => x !== '没有僵尸翻过城墙')); }
+  r.todo.push({k:'card', list: null, title:'胜利', sh: sh + mg, it, pot, nt: pf ? [`完美通关：希望 +${pfH}`].concat(nt || []) : nt, st}, ...sp); runLoot(r, f); if (f.t === 'boss'){ if (r.sk) r.todo.push({k:'skill'}); r.todo.push({k:'act'}); }
+  if (f.t === 'rob'){ const c = r.todo.find(q => q.k === 'card' && q.nt); if (c) c.nt = [G.sto > 0 ? `盗贼带走了 ${G.sto} 弹壳` : '弹壳全部追回'].concat((c.nt||[]).slice()); }
   if (f.hid) r.todo.unshift({k:'hid', id: f.hid, p:'win'});
   runNext();
 }
 /* ---- 营地 ---- */
 function stepCamp(st){
   st = st || {}; const two = !!st.two, r = G.run, bk = hasR('book') && !two, more = () => { if (bk) r.todo.splice(1, 0, {k:'camp', two: 1}); }, h = Math.max(2, Math.ceil(r.max*.32) - (r.asc >= 5 ? 1 : 0)), no = hasR('vial'), to = q => { more(); r.todo[0] = Object.assign(q, {two, ins: bk}); runNext(); }, hurt = crewOf(r).filter(m => m.hurt).length;
-  const L = [{r:0, icon:'😴', name:'休息', tag: no ? '绿血瓶：无法休息' : '', desc:`防线 +${h}${hurt ? '，并治疗 1 名伤员' : ''}`, off: no, f: () => { more(); r.lives = Math.min(r.max, r.lives + h); const m = crewOf(r).find(q => q.hurt); if (m) m.hurt = 0; stepDone(); }},
+  const L = [{r:0, icon:'😴', name:'休息', tag: no ? '绿血瓶：无法休息' : '', desc:`防线 +${h}，护盾补满${hurt ? '，并治疗 1 名伤员' : ''}`, off: no, f: () => { more(); r.lives = Math.min(r.max, r.lives + h); r.sh = r.shM; const m = crewOf(r).find(q => q.hurt); if (m) m.hurt = 0; stepDone(); }},
     {r:2, icon:'🔨', name:'锻造遗物', tag:'', desc:'选择一件遗物，等级 +1', off: !upList().length, f: () => { more(); r.todo[0] = {k:'forge', n: 1, back: {k:'camp', two}}; if (bk) r.todo[0].back = null; runNext(); }},
     {r:2, icon:'🔧', name:'精修卡牌', tag:'', desc:'选择一张已有的卡牌，效果叠加一层，不受数量上限限制', off: !fineList().length, f: () => to({k:'fine'})},
     {r:1, icon:'💬', name:'谈心', tag:'', desc:'选择一名士兵，治好伤势，经验 +5，人心 +1', f: () => to({k:'talk'})},
@@ -4602,8 +4669,8 @@ function stepCamp(st){
 }
 function stepAct(){
   const r = G.run, h = Math.ceil(r.max*.5), deep = r.act === 2, nx = deep ? 6 : RNS[r.act+1]; if (r.envs[r.act+1] === undefined) r.envs[r.act+1] = pickOf(ENVL[r.act+1].filter(q => !r.envs.includes(q)));
-  const g = Math.min(3, r.step||0);
-  showModal(`第 ${r.act+1} 幕通关`, `<div>${!deep ? `下一幕：<b>${chapOf(r.envs[r.act+1]).name}</b>，共 ${nx} 层。${chapOf(r.envs[r.act+1]).rule}` : r.end === 'heart' ? '三把钥匙打开了墙根下的铁门。门后面是一口很深的井，井底传来心跳声。<br><b>进入第四幕：墙底下</b>' : '你把绳子系在腰上，从墙根的裂缝爬了下去。<br><b>进入第四幕：墙底下</b>'}</div>${r.end === 'heart' ? '<div class="dim">三幕已通关。即使第四幕失败，本次远征仍算胜利</div>' : ''}${(r.dead||[]).filter(d => d.a === r.act).map(d => `<div class="dim">${d.n}没能走到下一幕。</div>`).join('')}<div class="dim">防线 +${h}，城墙等级 +1，伤员全部恢复。剩余步数保留 ${g} 步（最多 3 步）</div>`, [{t:'继续', f: () => { r.act++; r.row = -1; r.statue = null; r.tide = 0; for (const m of crewOf(r)) m.hurt = 0; r.map = r.act === 3 ? deepMap() : genMap(); r.step = g + stepsFor(r); seedTales(r); r.lives = Math.min(r.max, r.lives + h); r.wall++; G.env = r.envs[r.act]; G.mod = modOf(G.env); clearDecal(); if (hasR('seed')){ r.max += 2; r.lives += 2; r.todo.push({k:'card', list:null, title:'种子袋'}); } stepDone(); }}], true);
+  const g = Math.min(3, r.step||0), gh = Math.floor(((r.step||0) - g)/2);
+  showModal(`第 ${r.act+1} 幕通关`, `<div>${!deep ? `下一幕：<b>${chapOf(r.envs[r.act+1]).name}</b>，共 ${nx} 层。${chapOf(r.envs[r.act+1]).rule}` : r.end === 'heart' ? '三把钥匙打开了墙根下的铁门。门后面是一口很深的井，井底传来心跳声。<br><b>进入第四幕：墙底下</b>' : '你把绳子系在腰上，从墙根的裂缝爬了下去。<br><b>进入第四幕：墙底下</b>'}</div>${r.end === 'heart' ? '<div class="dim">三幕已通关。即使第四幕失败，本次远征仍算胜利</div>' : ''}${(r.dead||[]).filter(d => d.a === r.act).map(d => `<div class="dim">${d.n}没能走到下一幕。</div>`).join('')}<div class="dim">防线 +${h}，护盾补满，城墙等级 +1，伤员全部恢复。剩余步数保留 ${g} 步（最多 3 步）${gh ? `，多出的步数换成希望 +${gh}` : ''}</div>`, [{t:'继续', f: () => { r.hope += gh; r.lift = 0; aheadBack(r); r.act++; r.row = -1; r.statue = null; r.tide = 0; for (const m of crewOf(r)) m.hurt = 0; r.map = r.act === 3 ? deepMap() : genMap(); r.step = g + stepsFor(r); seedTales(r); r.lives = Math.min(r.max, r.lives + h); r.sh = r.shM; r.wall++; G.env = r.envs[r.act]; G.mod = modOf(G.env); clearDecal(); if (hasR('seed')){ r.max += 2; r.lives += 2; r.todo.push({k:'card', list:null, title:'种子袋'}); } stepDone(); }}], true);
 }
 /* ---- 高风险奇遇：打赢了奖励很多 ---- */
 const hardFight = (r, o) => { r.fight = Object.assign({t:'risk', a: null}, o); };
@@ -4658,14 +4725,14 @@ function updateBoss(dt){
       const t = [.66,.33][z.np||0]; if (on && t && z.hp <= z.maxHp*t){ z.np = (z.np||0) + 1; z.nest = 16; z.gds = []; for (let i=0; i<4; i++){ const o = spawnZombie(pickOf(['brute','shield','splitter','climber']), {x: Math.min(FIELD_W - 4, z.x + rand(-34, 30)), y: GROUND, fling: true}); o.hp = o.maxHp *= .7; o.gd = z; z.gds.push(o); } sfx('zdie', z.x, 2); banner('裂巢缩进了茧里', '', true, 2000); }
       break; }
     case 'frost': { if (z.iceT > 0 && (z.iceT -= dt*fz) <= 0){ z.ice = z.iceM; sfx('ice', z.x); } if (!on) break; z.fT = (z.fT === undefined ? 4 : z.fT) - dt*fz; if (z.fT <= 0){ z.fT = 9; const l = soldiers.filter(s => s.stun <= 0 && !(s.zn === 2 && hasR('root'))).sort(() => Math.random() - .5).slice(0, 3); for (const s of l){ s.stun = 3.5*(cmdOn ? .5 : 1)*B.stun; bolts.push({pts: [[z.x - 6*z.size, z.y - 24*z.size], [s.x, s.y - 8]], life: .4, kind:'soul'}); texts.push({x: s.x, y: s.y - 22, txt:'冻结', life: 1, col:'#9fe6ff', sz: 12}); } if (l.length) sfx('ice', z.x); } break; }
-    case 'bull': { if (z.daze > 0) z.daze -= dt; const edge = colX(cols.length) + 6;
+    case 'bull': { if (z.daze > 0) z.daze -= dt; const edge = colX(pileN()) + 6;
       if (z.wind > 0){ z.wind -= dt*fz; z.hold = .2; if (z.wind <= 0){ z.hold = 0; z.rush = 1.7; sfx('horn', z.x); } break; }
-      if (z.rush > 0){ z.rush -= dt; if (z.state === 'walk'){ z.x -= z.speed*3.6*dt*fz; if (Math.random() < dt*20) dirt(z.x + 10, 2); if (z.x <= edge + 4){ z.rush = 0; G.shake = .5; sfx('breach'); stunSoldiers(5, 2.5); if (G.lives > 2) G.lives -= 1; G.hitT = .3; texts.push({x: WALL_X + 46, y: wallTopY() - 24, txt: '撞墙！士兵眩晕', life: 1.4, col:'#ff6a5a', sz: 14}); } } break; }
+      if (z.rush > 0){ z.rush -= dt; if (z.state === 'walk'){ z.x -= z.speed*3.6*dt*fz; if (Math.random() < dt*20) dirt(z.x + 10, 2); if (z.x <= edge + 4){ z.rush = 0; G.shake = .5; sfx('breach'); stunSoldiers(5, 2.5); if (G.sh > 0 || G.lives > 2) wound(1); texts.push({x: WALL_X + 46, y: wallTopY() - 24, txt: '撞墙！士兵眩晕', life: 1.4, col:'#ff6a5a', sz: 14}); } } break; }
       if (!on || z.state !== 'walk' || z.x < edge + 90) break; z.cT = (z.cT === undefined ? 2.5 : z.cT) - dt*fz; if (z.cT <= 0){ z.cT = 8; z.wind = 2; z.wh = 0; sfx('horn', z.x); texts.push({x: z.x, y: z.y - 40*z.size, txt:'准备冲锋！', life: 1.6, col:'#ff7a5e', sz: 15}); if (!z.told){ z.told = 1; banner('冲城尸准备冲锋', '', true, 1800); } } break; }
     case 'stitch': bossStitch(z, dt, on); break;
     case 'heart': { if (!on) break; z.bT = (z.bT === undefined ? 3 : z.bT) - dt*fz; z.pu = Math.max(0, (z.pu||0) - dt*2); if (z.bT <= 0){ z.bn = (z.bn||0) + 1; z.bT = Math.max(4.2, 7.5 - z.bn*.25); z.pu = 1; sfx('bell', z.x); G.shake = Math.max(G.shake, .2); parts.push({ring: true, x: z.x, y: midY(z), r: 8, R: FIELD_W*.75, life: .9, max: .9, col:'255,70,90'});
         G.bellT = 1.1 + Math.min(1.4, z.bn*.09); for (const o of zombies) if (!o.dead && o !== z) o.hp = Math.min(o.maxHp, o.hp + o.maxHp*.1); const m = Math.min(9, 3 + Math.floor(z.bn/2)); if (zombies.length < 85) for (let i=0; i<m; i++) spawnZombie(pickType(G.n, null, G.env), {x: FIELD_W + rand(0, 20), y: GROUND + rand(-3, 12)});
-        if (z.bn === 5) banner('井心狂暴', '', true, 2000); if (z.bn > 5){ G.lives -= 1; G.hitT = .3; texts.push({x: WALL_X + 46, y: wallTopY() - 24, txt: '防线 -1', life: 1.2, col:'#ff6a5a', sz: 14}); } if (z.bn % 3 === 0) stunSoldiers(2 + Math.floor(z.bn/6), 2); texts.push({x: z.x, y: z.y - 42*z.size, txt:'咚', life: .9, col:'#ff8a94', sz: 16 + Math.min(8, z.bn)}); } break; }
+        if (z.bn === 5) banner('井心狂暴', '', true, 2000); if (z.bn > 5){ texts.push({x: WALL_X + 46, y: wallTopY() - 24, txt: wound(1), life: 1.2, col:'#ff6a5a', sz: 14}); } if (z.bn % 3 === 0) stunSoldiers(2 + Math.floor(z.bn/6), 2); texts.push({x: z.x, y: z.y - 42*z.size, txt:'咚', life: .9, col:'#ff8a94', sz: 16 + Math.min(8, z.bn)}); } break; }
     }
   }
 }
@@ -4789,14 +4856,14 @@ function boo(){
 }
 
 /* ---- 隐藏关里的特殊规则 ---- */
-const TRL = 250, pumpX = i => { const e = colX(cols.length) + 60; return e + (FIELD_W - 40 - e)*[.12,.45,.78][i]; };
+const TRL = 250, pumpX = i => { const e = colX(pileN()) + 60; return e + (FIELD_W - 40 - e)*[.12,.45,.78][i]; };
 function updateHid(dt){
   updateRob(dt);
   if (!G.run || G.state !== 'play') return;
   if (G.hid === 'mall') G.hT = (G.hT||0) + dt;
   if (G.hid === 'gas'){ const o = G.hT||0, k = Math.floor(o/5); G.hT = o + dt; if (Math.floor(G.hT/5) > k){ const x = pumpX(k % 3); boom(x, GROUND - 14, 58, 0, {echo: 1}); G.shake = Math.max(G.shake||0, .25); for (const z of zombies.slice()) if (!z.dead && Math.abs(z.x - x) < 58 && z.state === 'walk'){ hurt(z, z.maxHp*(z.d.boss ? .08 : .6), true, 'boom'); if (!z.dead){ z.burnT = 3; z.burnD = Math.max(z.burnD||0, z.maxHp*.05); } } } return; }
-  if (G.hid === 'ward'){ const o = (G.hT||0) % 11; G.hT = (G.hT||0) + dt; const q = G.hT % 11; if (o < 6 && q >= 6) sfx('horn', FIELD_W*.6); if (q >= 6 && q < 9){ for (const z of zombies) if (!z.dead && z.state === 'walk') z.hold = Math.max(z.hold||0, .15); } else if (q >= 9) for (const z of zombies) if (!z.dead && z.state === 'walk' && !(z.hold > 0) && z.x > colX(cols.length) + 40) z.x -= z.speed*.7*dt; return; }
-  if (G.hid !== 'metro') return; const e0 = colX(cols.length) + 14;
+  if (G.hid === 'ward'){ const o = (G.hT||0) % 11; G.hT = (G.hT||0) + dt; const q = G.hT % 11; if (o < 6 && q >= 6) sfx('horn', FIELD_W*.6); if (q >= 6 && q < 9){ for (const z of zombies) if (!z.dead && z.state === 'walk') z.hold = Math.max(z.hold||0, .15); } else if (q >= 9) for (const z of zombies) if (!z.dead && z.state === 'walk' && !(z.hold > 0) && z.x > colX(pileN()) + 40) z.x -= z.speed*.7*dt; return; }
+  if (G.hid !== 'metro') return; const e0 = colX(pileN()) + 14;
   if (G.trX === undefined){ const o = G.hT||0; G.hT = o + dt; if (o < 9 && G.hT >= 9){ sfx('horn', e0); banner('列车进站', '', false, 1100); } if (G.hT >= 11){ G.hT = 0; G.trX = e0 - 20; sfx('breach', e0); G.shake = Math.max(G.shake, .3); } return; }
   G.trX += 640*dt; for (const z of zombies.slice()) if (!z.dead && !z.d.fly && z.state === 'walk' && z.trN !== G.trN && Math.abs(z.x - G.trX) < 22){ z.trN = G.trN; hurt(z, z.maxHp*(z.d.boss ? .06 : .5), true, 'boom'); if (!z.dead) z.hold = Math.max(z.hold||0, .5); }
   if (G.trX - TRL > FIELD_W + 20){ G.trX = undefined; G.trN = (G.trN||0) + 1; }
@@ -4805,11 +4872,11 @@ const y0 = () => GROUND - 92;
 function drawHid(){
   drawRob();
   if (!G.run) return;
-  if (G.hid === 'metro' && G.trX !== undefined){ const e0 = colX(cols.length) + 10, x1 = G.trX, x0 = x1 - TRL, y = GROUND; ctx.save(); ctx.beginPath(); ctx.rect(e0, y - 90, FIELD_W, 110); ctx.clip(); glow('255,240,180', x1 + 8, y - 22, 46);
+  if (G.hid === 'metro' && G.trX !== undefined){ const e0 = colX(pileN()) + 10, x1 = G.trX, x0 = x1 - TRL, y = GROUND; ctx.save(); ctx.beginPath(); ctx.rect(e0, y - 90, FIELD_W, 110); ctx.clip(); glow('255,240,180', x1 + 8, y - 22, 46);
     ctx.fillStyle = '#c9d2dc'; ctx.beginPath(); ctx.roundRect(x0, y - 52, TRL, 50, [4,14,4,4]); ctx.fill(); ctx.fillStyle = '#2f6fb0'; ctx.fillRect(x0, y - 18, TRL, 6); ctx.fillStyle = '#ffe7a6'; for (let i=0; i<6; i++) ctx.fillRect(x0 + 10 + i*37, y - 43, 26, 17); ctx.fillStyle = '#22303f'; ctx.beginPath(); ctx.roundRect(x1 - 20, y - 45, 17, 20, [2,9,2,2]); ctx.fill(); ell('#7fa05a', x1 - 12, y - 33, 4); ell('#fffbe0', x1 - 3, y - 11, 3); ctx.fillStyle = '#1b222c'; ctx.fillRect(x0, y - 5, TRL, 5); ctx.restore(); }
   if (G.hid === 'gas'){ const t = G.hT||0, nx = Math.floor(t/5) % 3, hot = t % 5 > 3.6; for (let i=0; i<3; i++){ const x = pumpX(i), y = GROUND, on = hot && i === nx, bl = on && Math.sin(t*22) > 0; ell('rgba(0,0,0,.3)', x, y, 13, 3); ctx.fillStyle = '#3a4250'; ctx.fillRect(x - 10, y - 4, 20, 4); ctx.fillStyle = bl ? '#ff6a3c' : '#c23a2e'; ctx.beginPath(); ctx.roundRect(x - 7.5, y - 34, 15, 31, 2.5); ctx.fill(); ctx.fillStyle = '#8f2a22'; ctx.fillRect(x + 3.5, y - 33, 4, 29); ctx.fillStyle = '#e9edf2'; ctx.fillRect(x - 5.5, y - 31, 9, 8); ctx.fillStyle = on ? '#ff3a2a' : '#26303c'; ctx.fillRect(x - 4.5, y - 29.6, 7, 2.4); ctx.fillStyle = '#f0c24a'; ctx.fillRect(x - 7.5, y - 19, 11, 2.4); lin('#1b2027', 1.5, x + 7.5, y - 26, x + 11.5, y - 20, x + 11.5, y - 10, x + 8, y - 7); lin('#8a929c', 2, x + 7.5, y - 27, x + 10.5, y - 28.5); if (on) glow('255,120,50', x, y - 18, 34); }
     const e0 = pumpX(0) - 34, e1 = pumpX(2) + 34; ctx.fillStyle = '#c9ced6'; ctx.fillRect(e0, y0(), e1 - e0, 9); ctx.fillStyle = '#c23a2e'; ctx.fillRect(e0, y0() + 6, e1 - e0, 3.4); lin('#7d8591', 3, e0 + 12, y0() + 9, e0 + 12, GROUND); lin('#7d8591', 3, e1 - 12, y0() + 9, e1 - 12, GROUND); for (let i=0; i<5; i++) glow('255,244,205', e0 + (e1 - e0)*(i + .5)/5, y0() + 12, 12); }
-  if (G.hid === 'ward'){ const t = G.hT||0, q = t % 11, flat = q >= 6 && q < 9, fast = q >= 9, x0 = colX(cols.length) + 40, x1 = FIELD_W - 8, w = x1 - x0, y = GROUND - 128, col = flat ? '#ff5a4a' : fast ? '#ffc04a' : '#5dff9a'; ctx.fillStyle = 'rgba(8,14,18,.78)'; ctx.beginPath(); ctx.roundRect(x0, y - 24, w, 48, 6); ctx.fill(); ctx.strokeStyle = 'rgba(150,175,190,.45)'; ctx.lineWidth = 1.4; ctx.stroke();
+  if (G.hid === 'ward'){ const t = G.hT||0, q = t % 11, flat = q >= 6 && q < 9, fast = q >= 9, x0 = colX(pileN()) + 40, x1 = FIELD_W - 8, w = x1 - x0, y = GROUND - 128, col = flat ? '#ff5a4a' : fast ? '#ffc04a' : '#5dff9a'; ctx.fillStyle = 'rgba(8,14,18,.78)'; ctx.beginPath(); ctx.roundRect(x0, y - 24, w, 48, 6); ctx.fill(); ctx.strokeStyle = 'rgba(150,175,190,.45)'; ctx.lineWidth = 1.4; ctx.stroke();
     ctx.strokeStyle = col; ctx.lineWidth = 1.8; ctx.beginPath(); const sp = fast ? 34 : 62, N = 90; for (let i=0; i<=N; i++){ const x = x0 + 8 + (w - 16)*i/N, u = (((x - x0 + t*(fast ? 150 : 70)) % sp) + sp) % sp/sp; const v = flat ? 0 : u < .08 ? u/.08*3 : u < .14 ? 3 - (u - .08)/.06*8 : u < .2 ? -5 + (u - .14)/.06*22 : u < .27 ? 17 - (u - .2)/.07*25 : u < .33 ? -8 + (u - .27)/.06*8 : 0; i ? ctx.lineTo(x, y - v) : ctx.moveTo(x, y - v); } ctx.stroke(); if (flat) glow('255,90,70', x1 - 10, y, 14); }
   if (G.hid === 'mall'){ const q = (G.hT||0) % 7, lit = q > 5 ? (q < 5.25 ? .5 : 1) : 0, A = .84*(1 - lit); if (A > .02){ const g = ctx.createRadialGradient(WALL_X + 30, GROUND - 60, 60, WALL_X + 30, GROUND - 60, 330); g.addColorStop(0, 'rgba(4,4,14,0)'); g.addColorStop(1, `rgba(4,4,14,${A})`); ctx.fillStyle = g; ctx.fillRect(-300, -900, FIELD_W + 900, GROUND + 1200);
       for (const z of zombies) if (!z.dead && z.x > WALL_X + 110 && z.state === 'walk'){ const y = z.y - 30*z.size; ell('rgba(255,70,60,.95)', z.x - 3.4*z.size, y, 1.2*z.size); ell('rgba(255,70,60,.95)', z.x + .2*z.size, y, 1.2*z.size); } } }
@@ -4817,7 +4884,7 @@ function drawHid(){
 
 /* =================== 人类强盗：偷弹壳，偷够了就跑 =================== */
 let rGone = [], rShots = [];
-const ROBT = ['都别动！','拿来吧！','就这些？','快点搬！'], robEdge = () => colX(cols.length) + 18;
+const ROBT = ['都别动！','拿来吧！','就这些？','快点搬！'], robEdge = () => colX(pileN()) + 18;
 function humanDown(z, won){   // 被打倒：丢下东西逃走，不算击杀
   const r = G.run; z.dead = true; if (!z.extra) G.killed++; if (G.forts) addScrap(z.d.boss ? 20 : 1); sfx('coin', z.x); const b = z.bag||0;
   if (r && b){ r.shell += b; G.sto = Math.max(0, (G.sto||0) - b); texts.push({x: z.x, y: z.y - 36*z.size, txt:'追回弹壳 +' + b, life: 1.5, col:'#ffd65a', sz: 14}); updateTop(); }
@@ -4827,7 +4894,7 @@ function humanDown(z, won){   // 被打倒：丢下东西逃走，不算击杀
 function robGrab(z){
   const r = G.run, want = Math.round((z.d.boss ? 14 : 6) + (r ? r.act*3 : 0)), n = r ? Math.max(0, Math.min(want, r.shell, (G.rbM||0) + (G.tk0||0) - (G.sto||0))) : 0; z.gn = (z.gn||0) + 1; if (Math.random() < .5) texts.push({x: z.x, y: z.y - 36*z.size, txt: pickOf(ROBT), life: .9, col:'#e8ecf4', sz: 12});
   if (n > 0){ r.shell -= n; z.bag = (z.bag||0) + n; G.sto = (G.sto||0) + n; texts.push({x: WALL_X + 46, y: GROUND - 44, txt:'弹壳 -' + n, life: 1.1, col:'#ff9a6a', sz: 14}); sfx('coin', z.x); updateTop(); }
-  else if (r && r.shell < 5 && G.lives > 1 && (G.rbL||0) < 3){ G.rbL = (G.rbL||0) + 1; G.lives -= 1; G.hitT = .3; z.gn = 9; texts.push({x: WALL_X + 46, y: GROUND - 44, txt:'没有弹壳了，防线 -1', life: 1.3, col:'#ff6a5a', sz: 13}); }
+  else if (r && r.shell < 5 && (G.lives > 1 || G.sh > 0) && (G.rbL||0) < 3){ G.rbL = (G.rbL||0) + 1; const wt = wound(1); z.gn = 9; texts.push({x: WALL_X + 46, y: GROUND - 44, txt:'没有弹壳了，' + wt, life: 1.3, col:'#ff6a5a', sz: 13}); }
   else z.gn = 9;
   if (z.gn >= (z.d.boss ? 5 : 3)) z.flee = 1;
 }
@@ -4950,7 +5017,7 @@ const proCost = (r, id, k) => Math.max(0, TP[TIER[id]] - (SQP(r).pro ? 1 : 0) - 
 const proU = id => !!G.run && (G.run.crew||[]).some(m => m.u === id && m.pr);
 const PRT = {medic:'治疗速度 +50%', cmd:'提供的伤害加成由 30% 提高到 40%', eng:'工事威力额外 +15%', scout:'标记数量 +2，伤害 +45%'}, proT = id => PRT[id] || '伤害 +45%，射速 +15%';
 // 指挥等级：打仗涨经验，升级给希望
-const cxNeed = l => 3 + Math.floor((l - 1)/2), lvHope = r => Math.max(1, 3 - (r.asc >= 11 ? 1 : 0) - (SQP(r).lvl||0));
+const cxNeed = l => 3 + Math.floor((l - 1)/2), lvHope = r => Math.max(1, 2 - (r.asc >= 11 ? 1 : 0) - (SQP(r).lvl||0));
 function addCx(r, n){ const out = []; r.cx = (r.cx||0) + n; while (r.cx >= cxNeed(r.cl||1)){ r.cx -= cxNeed(r.cl||1); r.cl = (r.cl||1) + 1; const h = lvHope(r); r.hope += h; out.push(`指挥等级提升到 <b>${r.cl}</b>，希望 +${h}`); } return out; }
 // 按品级加权，不重复地抽几个兵种
 function drawU(pool, n, w){ const l = pool.slice(), out = []; while (l.length && out.length < n){ const ws = l.map(u => w[TIER[u.id]]), s = ws.reduce((a,b) => a + b, 0); let q = Math.random()*s, i = 0; while (i < l.length - 1 && (q -= ws[i]) > 0) i++; out.push(l.splice(i, 1)[0]); } return out; }
@@ -5035,7 +5102,7 @@ function drawShotNew(r, x, y){ ctx.save(); ctx.translate(x, y); ctx.rotate(r.t*(
 // 训犬员的狗：每名训犬员带一条，咬住谁谁就走不动
 function updateHounds(dt){
   const own = soldiers.filter(s => s.u.id === 'dogk'); if (hounds.length > own.length) hounds.length = own.length; while (hounds.length < own.length) hounds.push({i: hounds.length, x: WALL_R + 30 + hounds.length*18, dir: 1, cd: 0, ph: 0, bite: 0, run: 0});
-  if (!own.length) return; const edge = colX(cols.length) + 14, lim = WALL_R + (FIELD_W - WALL_R)*.7;
+  if (!own.length) return; const edge = colX(pileN()) + 14, lim = WALL_R + (FIELD_W - WALL_R)*.7;
   hounds.forEach((d, i) => { const s = own[i], u = s.u; let b = null, bd = 1e9; for (const z of zombies){ if (z.dead || z.state !== 'walk' || !canAim(z) || z.x > lim || z.x < edge - 10) continue; const q = Math.abs(z.x - d.x) + (z.d.boss ? 50 : 0) + (hounds.some(o => o !== d && o.b === z) ? 60 : 0); if (q < bd){ bd = q; b = z; } }
     d.b = b; const go = b ? b.x - 6 : edge + 34 + i*20, dx = go - d.x; d.cd -= dt; d.run = Math.abs(dx) > (b ? 9 : 4); if (d.bite > 0) d.bite -= dt;
     if (d.run){ d.dir = Math.sign(dx); d.x += clamp(dx, -190*dt, 190*dt); d.ph += dt*17; }
@@ -5049,7 +5116,7 @@ function drawHounds(){ for (const d of hounds){ const q = d.run ? d.ph : 0, hop 
 
 /* ---- 新僵尸 ---- */
 function updateMobs(dt){
-  const fz = G.frostT > 0 ? 0 : 1, edge = colX(cols.length);
+  const fz = G.frostT > 0 ? 0 : 1, edge = colX(pileN());
   for (const z of zombies){ if (z.dead) continue;
     switch (z.type){
     case 'rager': if (!z.mad && z.hp < z.maxHp*.5){ z.mad = 1; z.speed *= 2; z.hold = 0; z.slowT = 0; sfx('zhurt', z.x, .8); if (texts.length < 14) texts.push({x: z.x, y: z.y - 34*z.size, txt:'狂怒', life: .8, col:'#ff6a4a', sz: 12}); } break;
@@ -5135,7 +5202,7 @@ function modeUi(){ let b = $('#whBtn'); if (!b){ b = document.createElement('but
 function whistle(){ if (G.mode !== 'esc' || G.state !== 'play') return; G.es.down = G.es.down ? 0 : 1; sfx('horn'); const l = folks.filter(p => p.st === 'run'); for (const p of l.slice(0, 3)) texts.push({x: p.x, y: p.y - 30, txt: G.es.down ? '趴下' : '跑', life: .8, col:'#ffe6a8', sz: 13}); modeUi(); }
 document.addEventListener('keydown', e => { if (e.code === 'Space' && G.mode === 'esc' && G.state === 'play' && !overlayOpen){ e.preventDefault(); e.stopPropagation(); whistle(); } }, true);
 function updateMode(dt){
-  if (G.mode !== 'esc') return; const E = G.es, sc = Math.max(1, FIELD_W/520), edge = Math.max(WALL_R + 26, colX(cols.length) + 12);
+  if (G.mode !== 'esc') return; const E = G.es, sc = Math.max(1, FIELD_W/520), edge = Math.max(WALL_R + 26, colX(pileN()) + 12);
   if (E.w !== G.wave && G.waveT > 2.5){ E.w = G.wave; const n = 4 + Math.floor(G.wave*.7); E.out += n; for (let i=0; i<n; i++) folks.push({x: FIELD_W + 8 + i*rand(9,15), y: GROUND + rand(3,15), v: rand(52,62), c: pickOf(RAGS), kid: Math.random() < .25, st:'run', ph: Math.random(), k: 0, bag: Math.random() < .5, w: rand(0,.5)}); banner(`${n} 名幸存者正在撤回`, '', false, 1000); }
   for (const p of folks){
     if (p.st === 'run'){ p.w -= dt; const down = E.down && p.w <= 0; if (E.down !== p.d0){ p.d0 = E.down; p.w = rand(0, .35); } p.k += ((down ? 1 : 0) - p.k)*Math.min(1, dt*9);
@@ -5175,7 +5242,7 @@ function refreshHome(){
 }
 function openHow(){
   const hold = WIDE ? '按住鼠标' : '按住屏幕', l = [
-    ['🧟','守住城墙','僵尸会互相堆叠，爬上城墙。每有一只翻过城墙，防线 -1，防线归零则失败。首领翻过城墙会直接失败。'],
+    ['🧟','守住城墙','僵尸会互相堆叠，爬上城墙。僵尸翻过城墙时先扣护盾，护盾扣完再扣防线，防线归零则失败。首领翻过城墙会直接失败。'],
     ['💂','培养士兵','士兵会自动攻击，你负责升级、招募和调整站位。每完成一波可以选择一张强化卡。'],
     ['🔫','守夜炮',`${hold}可以操作墙头的守夜炮，持续射击会过热。在设置中可以开启自动瞄准。`],
     ['🪤','工事','击杀僵尸会掉落废料，可用于修建工事。'],
