@@ -1875,7 +1875,7 @@ function win(){
   }
   updatePanel();
   G.nextT = unl.length ? 3.6 : 1.8;
-  showResult('守住了！', `<div>${stageLabel(n)} 通关</div><div class="st3">${'★'.repeat(st)}<span>${'★'.repeat(3-st)}</span></div><div class="big"><span class="coin"></span>+${fmt(G.earned)}</div><div class="dim">防线还剩 ${G.lives}/${livesMax()}${st<3?'，一只都不放过可得三星':''}</div>` + gotHtml() +
+  showResult('胜利', `<div>${stageLabel(n)} 通关</div><div class="st3">${'★'.repeat(st)}<span>${'★'.repeat(3-st)}</span></div><div class="big"><span class="coin"></span>+${fmt(G.earned)}</div><div class="dim">防线还剩 ${G.lives}/${livesMax()}${st<3?'，一只都不放过可得三星':''}</div>` + gotHtml() +
     unl.map(t => `<div class="unlock">🎉 ${t}</div>`).join('') + (save.autoNext ? '<div class="dim" style="margin-top:6px">马上去下一关…</div>' : ''),
     [{t:'下一关', f: () => startLevel(n + 1)}, {t:'再打一次', cls:'sec', f: () => startLevel(n)}]);
 }
@@ -3700,7 +3700,7 @@ function runEnd(won){
   const old = save.best.run||0; save.best.run = Math.max(old, deep); if (won){ save.best.clear = (save.best.clear||0) + 1; if (!r.saved) bump('nosave'); if (r.asc >= 8) bump('c8'); if (G.lives === 1) bump('one'); }
   let up = ''; if (won && r.asc >= (save.asc||0) && (save.asc||0) < 8){ save.asc = r.asc + 1; up = `<div class="unlock">🎉 解锁危机 ${save.asc}：${CRISIS[save.asc]}</div>`; }
   save.run = null; persist(); G.got = Object.assign({}, r.got);
-  endShow(ek, won ? ENDS[ek].icon + ' ' + ENDS[ek].name : '远征结束', `<div class="big" style="font-size:24px">${won ? (r.nwE ? '新结局！科研点 +5' : '走到头了') + `<div class="dim">结局 ${endN0()}/${EK.length}</div>` : `倒在第 ${r.act+1} 幕第 ${Math.max(1, r.row+1)} 层`}</div>${won ? '' : `<div class="tale fell">${pickOf(FELL)}</div>`}<div class="dim">危机 ${r.asc} · 消灭 ${r.kills + (fg && !won ? G.killed : 0)} 只 · 战斗 ${Math.floor(r.t/60)} 分 ${Math.floor(r.t%60)} 秒</div>` + relicBar() +
+  endShow(ek, won ? '胜利' : '远征结束', `<div class="big" style="font-size:24px">${won ? ENDS[ek].icon + ' ' + ENDS[ek].name + (r.nwE ? '<div class="dim">新结局！科研点 +5</div>' : '') + `<div class="dim">结局 ${endN0()}/${EK.length}</div>` : `倒在第 ${r.act+1} 幕第 ${Math.max(1, r.row+1)} 层`}</div>${won ? '' : `<div class="tale fell">${pickOf(FELL)}</div>`}<div class="dim">危机 ${r.asc} · 消灭 ${r.kills + (fg && !won ? G.killed : 0)} 只 · 战斗 ${Math.floor(r.t/60)} 分 ${Math.floor(r.t%60)} 秒</div>` + relicBar() +
     `<div style="font-size:17px">${CARDS.filter(c => r.cards[c.id]).map(c => c.icon + (r.cards[c.id] > 1 ? '×' + r.cards[c.id] : '')).join(' ')}</div>` + up + gotHtml(),
     [{t:'再来一次', f: openSquad}, {t:'回主页', cls:'sec', f: openCover}]);
   G.run = null; G.got = {cry:0, part:0, med:0}; drawPots(); updateTop();
@@ -4211,7 +4211,7 @@ function runWon(){ sfx('win');
   if (f.t === 'elite') for (let i=0; i<(hasR('coin2') ? 2 : 1); i++) r.todo.push({k:'relic', list: null, n: hasR('key') ? 3 : 2, title:'精英的战利品'});
   if (f.t === 'boss') r.todo.push({k:'relic', list: null, n: 3, boss: 1, title:'首领的遗物'});
   if (f.t === 'save') r.todo.push({k:'crew'});
-  r.todo.push({k:'card', list: null, title: lost ? '守住了' : '一只都没放进来', sh: sh + mg, it, pot, nt, st}, ...sp); if (f.t === 'boss'){ if (r.sk) r.todo.push({k:'skill'}); r.todo.push({k:'act'}); }
+  r.todo.push({k:'card', list: null, title: '胜利', sh: sh + mg, it, pot, nt: lost ? nt : ['一只都没放进来'].concat(nt || []), st}, ...sp); if (f.t === 'boss'){ if (r.sk) r.todo.push({k:'skill'}); r.todo.push({k:'act'}); }
   runNext();
 }
 function stepCard(s){
@@ -4382,7 +4382,7 @@ function modeEnd(won){
     h = `<div class="big">${E.in}<span style="font-size:15px"> / ${E.out} 个人进了墙</span></div><div class="tale">${!won ? '墙先没了。跑在前头的几个又掉头跑回了夜里，灯还挂着。' : q >= .9 ? '天亮点名，点到最后一个，那人应了两声，怕你没听见。' : q >= .6 ? '有人站在墙头往外看，看到太阳晒到脚面了才下来。她没问，你也没说。' : '锅里的粥按人头下的米，剩了大半锅。没人去盛第二碗。'}</div>`; }
   else { const t = G.t; if (won){ nw = !md.rush || t < md.rush; md.rush = md.rush ? Math.min(md.rush, t) : t; gain('med', 6); gain('cry', 16); gain('part', 16); bump('rush'); } else { gain('cry', G.wave*2); gain('part', G.wave*2); }
     h = `<div class="big" style="font-size:24px">${won ? mmss(t) : `倒在第 ${G.wave+1} 个首领手里`}</div><div class="tale">${won ? '八个都躺下了。{0}清点弹药，还剩一发，他把它立在墙垛上，说留个念想。'.replace('{0}', '老周') : '它们也没什么新花样，就是大。下一回先把尸堆烧干净，再腾出手来打它。'}</div>`; }
-  persist(); showResult(won ? M.name : '没守住', (nw ? '<div class="unlock">比上回强，记下了</div>' : '') + h + gotHtml(), [{t:'再来一次', f: () => startMode(k)}, {t:'回主页', cls:'sec', f: openCover}]);
+  persist(); showResult(won ? '胜利' : '没守住', (nw ? '<div class="unlock">比上回强，记下了</div>' : '') + h + gotHtml(), [{t:'再来一次', f: () => startMode(k)}, {t:'回主页', cls:'sec', f: openCover}]);
 }
 
 function refreshHome(){
