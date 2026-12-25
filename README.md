@@ -4,7 +4,7 @@
 
 ## 中文
 
-《墙外长夜》是一款单机城墙防守游戏，融合肉鸽式远征玩法。游戏免费，支持 Windows，提供中文与英文界面，可在主页右上角切换。当前版本：2.8.1。
+《墙外长夜》是一款单机城墙防守游戏，融合肉鸽式远征玩法。游戏免费，支持 Windows，提供中文与英文界面，可在主页右上角切换。当前版本：2.9。
 
 入夜之后，僵尸向墙根聚拢，踩踏同伴的身体层层攀升。部署士兵、修建工事，在天亮之前守住城墙。
 
@@ -37,7 +37,7 @@
 - 每 25 波出现一位霸主，击败后从三件战利品中选择一件，战利品共 10 种
 - 设有 15 座里程碑
 
-![无尽：第 37 波](docs/endless_zh.jpg)
+![无尽：第 38 波](docs/endless_zh.jpg)
 
 #### 作战室
 
@@ -63,7 +63,7 @@
 
 - 28 支分队，各具独立特性
 - 300 名远征专属兵种，分为五类职业、六个品级，携带一至三个技能
-- 276 件遗物、95 个奇遇、40 种地点
+- 276 件遗物、95 个奇遇、40 种地点、9 种雾区
 - 16 级危机，逐级增加规则
 - 11 个结局，部分结局需满足特定条件方可开启
 - 使用相同的种子数字，可获得相同的地图
@@ -75,6 +75,7 @@
 ### 士兵与工事
 
 - 112 种常规兵种，分为射手、爆破、术师、近战、支援五类职业，可升级、注射药剂并选择专精
+- 常规与远征专属兵种共 412 种，各有独立的攻击、待机与移动动作
 - 11 种工事与 9 个技能；城墙上的守夜炮可手动操作，也可开启自动瞄准
 - 研发中心、训练场与武器工坊
 - 图鉴收录僵尸与首领，并标明各项能力评级
@@ -115,7 +116,7 @@
 
 ## English
 
-Wall Night is a single-player wall-defense game with roguelike expeditions. It is free, runs on Windows, and can be played in Chinese or English. Switch languages at the top right of the home page. Current version: 2.8.1.
+Wall Night is a single-player wall-defense game with roguelike expeditions. It is free, runs on Windows, and can be played in Chinese or English. Switch languages at the top right of the home page. Current version: 2.9.
 
 After dark, zombies gather at the foot of the wall and climb over one another to reach the top. Post soldiers and build fortifications to hold the wall until dawn.
 
@@ -148,7 +149,7 @@ Start with one of 12 schools, then choose an upgrade card after each wave as the
 - An Overlord appears every 25 waves; defeat it to choose one of three spoils, from 10 kinds in all
 - There are 15 milestones to reach
 
-![Endless: wave 36](docs/endless_en.jpg)
+![Endless: wave 38](docs/endless_en.jpg)
 
 #### War Room
 
@@ -174,7 +175,7 @@ Plan a route across five acts on randomly generated maps. Manage steps, shells a
 
 - 28 squads, each with its own traits
 - 300 soldiers found only in the Expedition, in five classes and six ranks, each with one to three skills
-- 276 relics, 95 encounters and 40 kinds of places
+- 276 relics, 95 encounters, 40 kinds of places and 9 kinds of fog
 - 16 Crisis levels, each adding a rule
 - 11 endings, some of which must be unlocked
 - The same seed always gives the same map
@@ -186,6 +187,7 @@ A tutorial is offered on the first expedition.
 ### Soldiers and fortifications
 
 - 112 regular soldiers in five classes: Shooter, Demolition, Caster, Melee and Support. They can be leveled up, given serums and specialized through masteries
+- All 412 units, regular and Expedition-only, have their own attack, idle and movement animations
 - 11 fortifications and 9 skills; the Night Cannon on the wall can be fired by hand or left on auto-aim
 - An R&D Center, a Training Ground and an Armory
 - A Codex of zombies and bosses with ability ratings
