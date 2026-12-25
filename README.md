@@ -4,7 +4,7 @@
 
 ## 中文
 
-《墙外长夜》是一款单机城墙防守游戏，融合肉鸽式远征玩法。游戏免费，支持 Windows，提供中文与英文界面，可在主页右上角切换。当前版本：2.9。
+《墙外长夜》是一款单机城墙防守游戏，融合肉鸽式远征玩法。游戏免费，支持 Windows，提供中文与英文界面，可在主页右上角切换。当前版本：2.9.1。
 
 入夜之后，僵尸向墙根聚拢，踩踏同伴的身体层层攀升。部署士兵、修建工事，在天亮之前守住城墙。
 
@@ -37,7 +37,7 @@
 - 每 25 波出现一位霸主，击败后从三件战利品中选择一件，战利品共 10 种
 - 设有 15 座里程碑
 
-![无尽：第 38 波](docs/endless_zh.jpg)
+![无尽：第 36 波](docs/endless_zh.jpg)
 
 #### 作战室
 
@@ -116,7 +116,7 @@
 
 ## English
 
-Wall Night is a single-player wall-defense game with roguelike expeditions. It is free, runs on Windows, and can be played in Chinese or English. Switch languages at the top right of the home page. Current version: 2.9.
+Wall Night is a single-player wall-defense game with roguelike expeditions. It is free, runs on Windows, and can be played in Chinese or English. Switch languages at the top right of the home page. Current version: 2.9.1.
 
 After dark, zombies gather at the foot of the wall and climb over one another to reach the top. Post soldiers and build fortifications to hold the wall until dawn.
 
@@ -149,7 +149,7 @@ Start with one of 12 schools, then choose an upgrade card after each wave as the
 - An Overlord appears every 25 waves; defeat it to choose one of three spoils, from 10 kinds in all
 - There are 15 milestones to reach
 
-![Endless: wave 38](docs/endless_en.jpg)
+![Endless: wave 35](docs/endless_en.jpg)
 
 #### War Room
 
